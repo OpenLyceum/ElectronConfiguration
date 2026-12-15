@@ -48,7 +48,8 @@ export class ConfigurationSummary extends ScreenSummaryContent {
   private readonly detailsProperty: TReadOnlyProperty<string>;
   private readonly status: ReturnType<typeof statusText>;
   public constructor(model: ConfigurationModel) {
-    const s = StringManager.getInstance().getStrings();
+    const a11y = StringManager.getInstance().getA11yStrings();
+    const unknownStringProperty = StringManager.getInstance().getStrings().common.unknownStringProperty;
     const status = statusText(model);
     const detailsProperty = new DerivedProperty(
       [
@@ -57,8 +58,8 @@ export class ConfigurationSummary extends ScreenSummaryContent {
         model.countProperty,
         model.diagramProperty,
         status.property,
-        s.a11y.detailsStringProperty,
-        s.common.unknownStringProperty,
+        a11y.currentDetailsStringProperty,
+        unknownStringProperty,
         model.challengeIndexProperty,
       ],
       (z, q, count, diagram, feedback, patternProperty, unknown) => {
@@ -74,10 +75,13 @@ export class ConfigurationSummary extends ScreenSummaryContent {
       },
     );
     super({
-      playAreaContent: s.a11y.playStringProperty,
-      controlAreaContent: s.a11y.controlsStringProperty,
+      playAreaContent: a11y.screenSummary.playAreaStringProperty,
+      controlAreaContent: a11y.screenSummary.controlAreaStringProperty,
       currentDetailsContent: detailsProperty,
-      interactionHintContent: model.kind === "fill" ? s.common.helpStringProperty : s.a11y.controlsStringProperty,
+      interactionHintContent:
+        model.kind === "fill"
+          ? StringManager.getInstance().getStrings().common.helpStringProperty
+          : a11y.screenSummary.interactionHintStringProperty,
     });
     this.detailsProperty = detailsProperty;
     this.status = status;

@@ -548,6 +548,7 @@ export class OrbitalBoardNode extends Node {
           }),
         ],
       });
+      // Pointer-only: keyboard users place arrows on a focused orbital box with U / D (see keyboard help).
       node.addInputListener(
         new DragListener({
           start: (event) => {

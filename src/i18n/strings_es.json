@@ -106,9 +106,12 @@
     "throughRadon": "Hasta el radón (Z = 1–86, con los lantánidos)"
   },
   "a11y": {
-    "play": "Las casillas muestran ocupación y proyecciones de espín. La notación sigue al diagrama.",
-    "controls": "Elija un elemento o ion, seleccione casillas y use los botones con nombre. Reiniciar restaura esta pantalla.",
-    "details": "Objetivo {{species}}, Z={{z}}, carga={{charge}}. Diagrama: {{count}} electrones. Configuración {{configuration}}. {{status}}"
+    "screenSummary": {
+      "playArea": "Las casillas muestran ocupación y proyecciones de espín. La notación sigue al diagrama.",
+      "controlArea": "Elija un elemento o ion, seleccione casillas y use los botones con nombre. Reiniciar restaura esta pantalla.",
+      "interactionHint": "Seleccione casillas orbitales o use los botones de acción para igualar la configuración objetivo."
+    },
+    "currentDetails": "Objetivo {{species}}, Z={{z}}, carga={{charge}}. Diagrama: {{count}} electrones. Configuración {{configuration}}. {{status}}"
   },
   "keyboard": {
     "heading": "Diagrama de orbitales",

@@ -106,9 +106,12 @@
     "throughRadon": "Through radon (Z = 1–86, with the lanthanides)"
   },
   "a11y": {
-    "play": "Orbital boxes show occupancy and spin projections. Configuration notation updates with the diagram.",
-    "controls": "Choose an element or ion, select orbital boxes, and use the named action buttons. Reset restores this screen.",
-    "details": "Target {{species}}, Z={{z}}, charge={{charge}}. Diagram: {{count}} electrons. Configuration {{configuration}}. {{status}}"
+    "screenSummary": {
+      "playArea": "Orbital boxes show occupancy and spin projections. Configuration notation updates with the diagram.",
+      "controlArea": "Choose an element or ion, select orbital boxes, and use the named action buttons. Reset restores this screen.",
+      "interactionHint": "Select orbital boxes or use the action buttons to match the target configuration."
+    },
+    "currentDetails": "Target {{species}}, Z={{z}}, charge={{charge}}. Diagram: {{count}} electrons. Configuration {{configuration}}. {{status}}"
   },
   "keyboard": {
     "heading": "Orbital diagram",

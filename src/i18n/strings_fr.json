@@ -106,9 +106,12 @@
     "throughRadon": "Jusqu'au radon (Z = 1–86, avec les lanthanides)"
   },
   "a11y": {
-    "play": "Les cases montrent l’occupation et les projections de spin. La notation suit le diagramme.",
-    "controls": "Choisissez un élément ou un ion, sélectionnez les cases et utilisez les boutons nommés. Réinitialiser restaure cet écran.",
-    "details": "Cible {{species}}, Z={{z}}, charge={{charge}}. Diagramme : {{count}} électrons. Configuration {{configuration}}. {{status}}"
+    "screenSummary": {
+      "playArea": "Les cases montrent l’occupation et les projections de spin. La notation suit le diagramme.",
+      "controlArea": "Choisissez un élément ou un ion, sélectionnez les cases et utilisez les boutons nommés. Réinitialiser restaure cet écran.",
+      "interactionHint": "Sélectionnez les cases orbitales ou utilisez les boutons d’action pour correspondre à la configuration cible."
+    },
+    "currentDetails": "Cible {{species}}, Z={{z}}, charge={{charge}}. Diagramme : {{count}} électrons. Configuration {{configuration}}. {{status}}"
   },
   "keyboard": {
     "heading": "Diagramme d’orbitales",

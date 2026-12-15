@@ -67,4 +67,7 @@ export class StringManager {
   public getPreferences() {
     return stringProperties.preferences;
   }
+  public getA11yStrings() {
+    return stringProperties.a11y;
+  }
 }
