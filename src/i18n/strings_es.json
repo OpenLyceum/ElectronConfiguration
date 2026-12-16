@@ -111,7 +111,8 @@
       "controlArea": "Elija un elemento o ion, seleccione casillas y use los botones con nombre. Reiniciar restaura esta pantalla.",
       "interactionHint": "Seleccione casillas orbitales o use los botones de acción para igualar la configuración objetivo."
     },
-    "currentDetails": "Objetivo {{species}}, Z={{z}}, carga={{charge}}. Diagrama: {{count}} electrones. Configuración {{configuration}}. {{status}}"
+    "currentDetails": "Objetivo {{species}}, Z={{z}}, carga={{charge}}. Diagrama: {{count}} electrones. Configuración {{configuration}}. {{status}}",
+    "elementButton": "{{z}} {{symbol}}"
   },
   "keyboard": {
     "heading": "Diagrama de orbitales",

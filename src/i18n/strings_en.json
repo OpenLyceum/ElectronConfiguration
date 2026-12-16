@@ -111,7 +111,8 @@
       "controlArea": "Choose an element or ion, select orbital boxes, and use the named action buttons. Reset restores this screen.",
       "interactionHint": "Select orbital boxes or use the action buttons to match the target configuration."
     },
-    "currentDetails": "Target {{species}}, Z={{z}}, charge={{charge}}. Diagram: {{count}} electrons. Configuration {{configuration}}. {{status}}"
+    "currentDetails": "Target {{species}}, Z={{z}}, charge={{charge}}. Diagram: {{count}} electrons. Configuration {{configuration}}. {{status}}",
+    "elementButton": "{{z}} {{symbol}}"
   },
   "keyboard": {
     "heading": "Orbital diagram",

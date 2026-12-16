@@ -1,7 +1,7 @@
 /**
  * Patterns in the Table — block-coloured table with hover preview, autoplay, and prediction vs observation.
  */
-import { DerivedProperty, type Property } from "scenerystack/axon";
+import { DerivedProperty, PatternStringProperty, type Property } from "scenerystack/axon";
 import { StringUtils } from "scenerystack/phetcommon";
 import { HBox, Node, Rectangle, Text, VBox } from "scenerystack/scenery";
 import { PhetFont, PlayPauseButton } from "scenerystack/scenery-phet";
@@ -55,6 +55,7 @@ const fillingSubshell = (z: number): number => {
 export const createPatternsScreenContent = (model: ConfigurationModel, helpers: ConfigurationScreenHelpers): Node[] => {
   const { text, previewZProperty } = helpers;
   const s = StringManager.getInstance().getStrings().common;
+  const a11y = StringManager.getInstance().getA11yStrings();
   // Rebuilt when the extent changes: four periods through Kr, five through Xe, six plus the lanthanide
   // row through Rn (laid out as in PeriodicTrends, with a "57–71" placeholder in group 3 of period 6).
   const table = new Node();
@@ -74,6 +75,8 @@ export const createPatternsScreenContent = (model: ConfigurationModel, helpers: 
     for (let z = 1; z <= extent.maxZ; z++) {
       const symbol = SYMBOLS[z - 1] ?? "";
       const { column, row } = tablePosition(z);
+      const pickAccessibleName = new PatternStringProperty(a11y.elementButtonStringProperty, { z, symbol });
+      owned.push(pickAccessibleName);
       const pick = new RectangularPushButton({
         ...FLAT_RECTANGULAR_BUTTON_OPTIONS,
         baseColor: blockColors[block(z)],
@@ -85,7 +88,7 @@ export const createPatternsScreenContent = (model: ConfigurationModel, helpers: 
         minHeight: cellHeight,
         xMargin: 1,
         yMargin: 1,
-        accessibleName: `${z} ${symbol}`,
+        accessibleName: pickAccessibleName,
         listener: () => {
           model.autoplayProperty.value = false;
           model.zProperty.value = z;

@@ -111,7 +111,8 @@
       "controlArea": "Choisissez un élément ou un ion, sélectionnez les cases et utilisez les boutons nommés. Réinitialiser restaure cet écran.",
       "interactionHint": "Sélectionnez les cases orbitales ou utilisez les boutons d’action pour correspondre à la configuration cible."
     },
-    "currentDetails": "Cible {{species}}, Z={{z}}, charge={{charge}}. Diagramme : {{count}} électrons. Configuration {{configuration}}. {{status}}"
+    "currentDetails": "Cible {{species}}, Z={{z}}, charge={{charge}}. Diagramme : {{count}} électrons. Configuration {{configuration}}. {{status}}",
+    "elementButton": "{{z}} {{symbol}}"
   },
   "keyboard": {
     "heading": "Diagramme d’orbitales",

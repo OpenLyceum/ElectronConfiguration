@@ -37,7 +37,6 @@ Run `npm run lint && npm run check && npm run build && npm test`, then `npm run 
 ## Compliance carve-outs
 
 - **No TimeModel:** static occupancy simulation; no play/pause clock.
-- **Rename/scaffold scripts removed:** one-shot template generator scripts and their generator tests are gone after bootstrap.
 - **Preferences:** custom preferences model holds only the table extent; standard Visual and Localization preferences provide projector mode and language.
 - **Screen summaries:** shared `ConfigurationSummary` (extends `ScreenSummaryContent`) constructed in `ConfigurationScreenView`, not per-screen `*ScreenSummaryContent.ts` stubs.
 
