@@ -412,6 +412,7 @@ export class OrbitalBoardNode extends Node {
         }
       };
       // Pointer: a press without movement is a click; with movement it carries an electron.
+      // Pointer-only: keyboard users edit a box with U / D / Delete (the KeyboardListener below), not by dragging.
       let dragged = false;
       let start: Vector2 | null = null;
       const drag = new DragListener({
