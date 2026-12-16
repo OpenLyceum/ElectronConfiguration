@@ -112,7 +112,15 @@
       "interactionHint": "Seleccione casillas orbitales o use los botones de acción para igualar la configuración objetivo."
     },
     "currentDetails": "Objetivo {{species}}, Z={{z}}, carga={{charge}}. Diagrama: {{count}} electrones. Configuración {{configuration}}. {{status}}",
-    "elementButton": "{{z}} {{symbol}}"
+    "elementButton": "{{z}} {{symbol}}",
+    "responses": {
+      "diagramUpdated": "{{count}} electrones en el diagrama: {{configuration}}.",
+      "diagramCleared": "Diagrama vaciado.",
+      "detailsShown": "Números cuánticos mostrados.",
+      "detailsHidden": "Números cuánticos ocultos.",
+      "shellsShown": "Electrones por capa mostrados.",
+      "shellsHidden": "Electrones por capa ocultos."
+    }
   },
   "keyboard": {
     "heading": "Diagrama de orbitales",

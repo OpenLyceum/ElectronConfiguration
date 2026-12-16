@@ -18,6 +18,7 @@ import { Circle, HBox, Node, RichText, Text, type TPaint, VBox } from "sceneryst
 import { InfoButton, PhetFont, ResetAllButton } from "scenerystack/scenery-phet";
 import { Dialog, type ScreenViewOptions } from "scenerystack/sim";
 import { Checkbox, NumberSpinner, RectangularPushButton } from "scenerystack/sun";
+import { Utterance } from "scenerystack/utterance-queue";
 import Colors from "../../ElectronConfigurationColors.js";
 import { CONFIGURATION_SCREEN_VIEW_SETTINGS, SCREEN_VIEW_MARGIN } from "../../ElectronConfigurationConstants.js";
 import { StringManager } from "../../i18n/StringManager.js";
@@ -27,7 +28,7 @@ import {
   FLAT_RESET_ALL_BUTTON_OPTIONS,
 } from "../ElectronConfigurationButtonOptions.js";
 import type { ConfigurationModel } from "../model/ConfigurationModel.js";
-import { ORBITALS, SUBSHELLS, species, subshellCounts } from "../model/Configurations.js";
+import { configuration, electronCount, ORBITALS, SUBSHELLS, species, subshellCounts } from "../model/Configurations.js";
 import { TableExtent } from "../model/TableExtent.js";
 import { ConfigurationNode } from "./ConfigurationNode.js";
 import type { ConfigurationScreenHelpers, ConfigurationScreenParts } from "./ConfigurationScreenHelpers.js";
@@ -269,12 +270,46 @@ export class ConfigurationScreenView extends ResponsiveScreenView {
     const selectedNode = text(selectedLabelProperty, TEXT_WIDTH, CONFIGURATION_SCREEN_VIEW_SETTINGS.SELECTED_NODE_SIZE);
     selectedNode.visibleProperty = model.detailsProperty;
 
+    // ── Accessible context responses ────────────────────────────────────────
+    const a11y = strings.a11y;
+    const status = statusText(model);
+    const diagramUtterance = new Utterance();
+    model.diagramProperty.lazyLink((diagram) => {
+      const count = electronCount(diagram);
+      diagramUtterance.alert =
+        count === 0
+          ? a11y.responses.diagramClearedStringProperty.value
+          : StringUtils.fillIn(a11y.responses.diagramUpdatedStringProperty.value, {
+              count,
+              configuration: configuration(subshellCounts(diagram)),
+            });
+      this.addAccessibleContextResponse(diagramUtterance);
+    });
+    const feedbackUtterance = new Utterance();
+    const announceFeedback = () => {
+      feedbackUtterance.alert = status.property.value;
+      this.addAccessibleContextResponse(feedbackUtterance);
+    };
+    model.pauliEmitter.addListener(announceFeedback);
+    model.messageProperty.lazyLink((message) => {
+      if (message !== "ready") {
+        announceFeedback();
+      }
+    });
+
     // ── Edit actions ────────────────────────────────────────────────────────
     const actionButtons = [
       button(s.undoStringProperty, () => model.undo()),
       button(s.clearStringProperty, () => model.clear()),
       ...(model.kind === "fill" ? [button(s.nextElectronStringProperty, () => model.nextElectron())] : []),
-      button(s.checkStringProperty, () => model.check(), Colors.noteColorProperty),
+      button(
+        s.checkStringProperty,
+        () => {
+          model.check();
+          announceFeedback();
+        },
+        Colors.noteColorProperty,
+      ),
       button(s.groundStringProperty, () => model.showGround()),
     ];
     const actions = new VBox({
@@ -311,7 +346,6 @@ export class ConfigurationScreenView extends ResponsiveScreenView {
     });
 
     // ── Right column: status, configuration chips, display options ──────────
-    const status = statusText(model);
     const icon = new Node();
     status.keyProperty.link((key) => {
       const { glyph, color } = STATUS_ICON[key];
@@ -354,6 +388,8 @@ export class ConfigurationScreenView extends ResponsiveScreenView {
       {
         ...checkboxOptions,
         accessibleName: s.detailsStringProperty,
+        accessibleContextResponseChecked: a11y.responses.detailsShownStringProperty,
+        accessibleContextResponseUnchecked: a11y.responses.detailsHiddenStringProperty,
       },
     );
     const shellsControl = new Checkbox(
@@ -366,6 +402,8 @@ export class ConfigurationScreenView extends ResponsiveScreenView {
       {
         ...checkboxOptions,
         accessibleName: s.shellsStringProperty,
+        accessibleContextResponseChecked: a11y.responses.shellsShownStringProperty,
+        accessibleContextResponseUnchecked: a11y.responses.shellsHiddenStringProperty,
       },
     );
     const showChips = parts.showConfigurationChips !== false;

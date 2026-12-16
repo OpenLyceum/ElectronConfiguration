@@ -112,7 +112,15 @@
       "interactionHint": "Sélectionnez les cases orbitales ou utilisez les boutons d’action pour correspondre à la configuration cible."
     },
     "currentDetails": "Cible {{species}}, Z={{z}}, charge={{charge}}. Diagramme : {{count}} électrons. Configuration {{configuration}}. {{status}}",
-    "elementButton": "{{z}} {{symbol}}"
+    "elementButton": "{{z}} {{symbol}}",
+    "responses": {
+      "diagramUpdated": "{{count}} électrons dans le diagramme : {{configuration}}.",
+      "diagramCleared": "Diagramme vidé.",
+      "detailsShown": "Nombres quantiques affichés.",
+      "detailsHidden": "Nombres quantiques masqués.",
+      "shellsShown": "Électrons par couche affichés.",
+      "shellsHidden": "Électrons par couche masqués."
+    }
   },
   "keyboard": {
     "heading": "Diagramme d’orbitales",

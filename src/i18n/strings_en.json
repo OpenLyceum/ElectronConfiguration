@@ -112,7 +112,15 @@
       "interactionHint": "Select orbital boxes or use the action buttons to match the target configuration."
     },
     "currentDetails": "Target {{species}}, Z={{z}}, charge={{charge}}. Diagram: {{count}} electrons. Configuration {{configuration}}. {{status}}",
-    "elementButton": "{{z}} {{symbol}}"
+    "elementButton": "{{z}} {{symbol}}",
+    "responses": {
+      "diagramUpdated": "{{count}} electrons in diagram: {{configuration}}.",
+      "diagramCleared": "Diagram cleared.",
+      "detailsShown": "Quantum numbers shown.",
+      "detailsHidden": "Quantum numbers hidden.",
+      "shellsShown": "Electrons by shell shown.",
+      "shellsHidden": "Electrons by shell hidden."
+    }
   },
   "keyboard": {
     "heading": "Orbital diagram",
