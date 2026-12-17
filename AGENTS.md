@@ -36,6 +36,12 @@ Run `npm run lint && npm run check && npm run build && npm test`, then `npm run 
 
 ## Compliance carve-outs
 
+None. This sim follows the template, the compliance audit and the skill probes without approved deviations.
+
+## Design decisions
+
+Deliberate departures from fleet conventions, kept here to explain them. No Baton check reads this section; exemptions a check needs stay under Compliance carve-outs.
+
 - **No TimeModel:** static occupancy simulation; no play/pause clock.
 - **Preferences:** custom preferences model holds only the table extent; standard Visual and Localization preferences provide projector mode and language.
 - **Screen summaries:** shared `ConfigurationSummary` (extends `ScreenSummaryContent`) constructed in `ConfigurationScreenView`, not per-screen `*ScreenSummaryContent.ts` stubs.
