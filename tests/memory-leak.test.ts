@@ -77,7 +77,7 @@ describe("Make an Ion surroundings tray rebuilt on extent change", () => {
   it("releases the old tray's charge and label listeners and is collected", async () => {
     const extent = new Property(TableExtent.RADON);
     const model = new MakeAnIonModel(extent);
-    const surroundings = StringManager.getInstance().getStrings().common.surroundingsStringProperty;
+    const surroundings = StringManager.getInstance().getCommonStrings().surroundingsStringProperty;
     const slot = new Node();
     const build = (levels: number): WeakRef<Node>[] => {
       const tray = createIonsTrayNode(model);
@@ -114,7 +114,7 @@ describe("Make an Ion surroundings tray rebuilt on extent change", () => {
 
   it("a tray disposed on its own releases the charge and the localized label", async () => {
     const model = new MakeAnIonModel();
-    const surroundings = StringManager.getInstance().getStrings().common.surroundingsStringProperty;
+    const surroundings = StringManager.getInstance().getCommonStrings().surroundingsStringProperty;
     const chargeBefore = listenerCount(model.chargeProperty);
     const labelBefore = listenerCount(surroundings);
     const ref = (() => {

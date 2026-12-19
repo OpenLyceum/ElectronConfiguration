@@ -97,6 +97,55 @@
     "down": "un électron de spin bas",
     "pair": "deux électrons appariés"
   },
+  "keyboard": {
+    "heading": "Diagramme d’orbitales",
+    "cycle": "Faire défiler vide, ↑, ↑↓",
+    "up": "Ajouter un électron de spin haut",
+    "down": "Ajouter un électron de spin bas",
+    "remove": "Retirer un électron"
+  },
+  "a11y": {
+    "common": {
+      "currentDetails": "Cible {{species}}, Z={{z}}, charge={{charge}}. Diagramme : {{count}} électrons. Configuration {{configuration}}. {{status}}",
+      "elementButton": "{{z}} {{symbol}}",
+      "responses": {
+        "diagramUpdated": "{{count}} électrons dans le diagramme : {{configuration}}.",
+        "diagramCleared": "Diagramme vidé.",
+        "detailsShown": "Nombres quantiques affichés.",
+        "detailsHidden": "Nombres quantiques masqués.",
+        "shellsShown": "Électrons par couche affichés.",
+        "shellsHidden": "Électrons par couche masqués."
+      }
+    },
+    "fillOrbitals": {
+      "screenSummary": {
+        "playArea": "Les cases montrent l’occupation et les projections de spin. La notation suit le diagramme.",
+        "controlArea": "Choisissez un élément ou un ion, sélectionnez les cases et utilisez les boutons nommés. Réinitialiser restaure cet écran.",
+        "interactionHint": "Cliquez sur une orbitale pour la faire défiler : vide → ↑ → ↑↓ → vide. Glissez ↑ ou ↓ du plateau vers une orbitale, glissez une flèche vers une autre orbitale, ou hors du diagramme pour la retirer. Clavier : Espace fait défiler, U ajoute ↑, D ajoute ↓, Suppr retire."
+      }
+    },
+    "periodicPatterns": {
+      "screenSummary": {
+        "playArea": "Les cases montrent l’occupation et les projections de spin. La notation suit le diagramme.",
+        "controlArea": "Choisissez un élément ou un ion, sélectionnez les cases et utilisez les boutons nommés. Réinitialiser restaure cet écran.",
+        "interactionHint": "Sélectionnez les cases orbitales ou utilisez les boutons d’action pour correspondre à la configuration cible."
+      }
+    },
+    "ions": {
+      "screenSummary": {
+        "playArea": "Les cases montrent l’occupation et les projections de spin. La notation suit le diagramme.",
+        "controlArea": "Choisissez un élément ou un ion, sélectionnez les cases et utilisez les boutons nommés. Réinitialiser restaure cet écran.",
+        "interactionHint": "Sélectionnez les cases orbitales ou utilisez les boutons d’action pour correspondre à la configuration cible."
+      }
+    },
+    "configurationDetective": {
+      "screenSummary": {
+        "playArea": "Les cases montrent l’occupation et les projections de spin. La notation suit le diagramme.",
+        "controlArea": "Choisissez un élément ou un ion, sélectionnez les cases et utilisez les boutons nommés. Réinitialiser restaure cet écran.",
+        "interactionHint": "Sélectionnez les cases orbitales ou utilisez les boutons d’action pour correspondre à la configuration cible."
+      }
+    }
+  },
   "preferences": {
     "title": "Simulation",
     "note": "Utilisez Visuel et Langue pour le mode projecteur et la langue.",
@@ -104,29 +153,5 @@
     "throughKrypton": "Jusqu'au krypton (Z = 1–36)",
     "throughXenon": "Jusqu'au xénon (Z = 1–54)",
     "throughRadon": "Jusqu'au radon (Z = 1–86, avec les lanthanides)"
-  },
-  "a11y": {
-    "screenSummary": {
-      "playArea": "Les cases montrent l’occupation et les projections de spin. La notation suit le diagramme.",
-      "controlArea": "Choisissez un élément ou un ion, sélectionnez les cases et utilisez les boutons nommés. Réinitialiser restaure cet écran.",
-      "interactionHint": "Sélectionnez les cases orbitales ou utilisez les boutons d’action pour correspondre à la configuration cible."
-    },
-    "currentDetails": "Cible {{species}}, Z={{z}}, charge={{charge}}. Diagramme : {{count}} électrons. Configuration {{configuration}}. {{status}}",
-    "elementButton": "{{z}} {{symbol}}",
-    "responses": {
-      "diagramUpdated": "{{count}} électrons dans le diagramme : {{configuration}}.",
-      "diagramCleared": "Diagramme vidé.",
-      "detailsShown": "Nombres quantiques affichés.",
-      "detailsHidden": "Nombres quantiques masqués.",
-      "shellsShown": "Électrons par couche affichés.",
-      "shellsHidden": "Électrons par couche masqués."
-    }
-  },
-  "keyboard": {
-    "heading": "Diagramme d’orbitales",
-    "cycle": "Faire défiler vide, ↑, ↑↓",
-    "up": "Ajouter un électron de spin haut",
-    "down": "Ajouter un électron de spin bas",
-    "remove": "Retirer un électron"
   }
 }

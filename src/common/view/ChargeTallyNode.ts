@@ -39,7 +39,7 @@ function tally(count: number, filled: number, fill: TPaint): Node {
 export class ChargeTallyNode extends VBox {
   private readonly disposeChargeTally: () => void;
   public constructor(zProperty: TReadOnlyProperty<number>, chargeProperty: TReadOnlyProperty<number>) {
-    const s = StringManager.getInstance().getStrings().common;
+    const s = StringManager.getInstance().getCommonStrings();
     const labelOptions = {
       font: new PhetFont(CHARGE_TALLY_NODE_SETTINGS.LABEL_OPTIONS_FONT_SIZE),
       fill: Colors.textColorProperty,

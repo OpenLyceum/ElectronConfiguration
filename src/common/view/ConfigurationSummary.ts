@@ -8,7 +8,7 @@ import { configuration, formatCharge, species, subshellCounts } from "../model/C
 /** Model messages plus the screen-specific idle prompts that stand in for "ready". */
 export type StatusKey = Message | "explore" | "ionReady" | "choose";
 export function statusText(model: ConfigurationModel) {
-  const strings = StringManager.getInstance().getStrings();
+  const messages = StringManager.getInstance().getMessageStrings();
   // "ready" is the idle prompt; its wording depends on what the screen (or current challenge) asks for, so
   // screens without a Check button never invite the student to "check your prediction".
   const keyProperty = new DerivedProperty(
@@ -28,7 +28,7 @@ export function statusText(model: ConfigurationModel) {
     },
   );
   const patternProperty = new DynamicProperty(keyProperty, {
-    derive: (k: typeof keyProperty.value) => strings.messages[`${k}StringProperty`],
+    derive: (k: typeof keyProperty.value) => messages[`${k}StringProperty`],
   });
   const property = new DerivedProperty(
     [patternProperty, model.countProperty, model.zProperty, model.chargeProperty],
@@ -44,12 +44,28 @@ export function statusText(model: ConfigurationModel) {
     },
   };
 }
+/** Maps each model kind to its `screens` / `a11y.<screenKey>` key. */
+const screenKeyFor = (kind: ConfigurationModel["kind"]) => {
+  switch (kind) {
+    case "fill":
+      return "fillOrbitals";
+    case "patterns":
+      return "periodicPatterns";
+    case "ions":
+      return "ions";
+    case "detective":
+      return "configurationDetective";
+  }
+};
+
 export class ConfigurationSummary extends ScreenSummaryContent {
   private readonly detailsProperty: TReadOnlyProperty<string>;
   private readonly status: ReturnType<typeof statusText>;
   public constructor(model: ConfigurationModel) {
-    const a11y = StringManager.getInstance().getA11yStrings();
-    const unknownStringProperty = StringManager.getInstance().getStrings().common.unknownStringProperty;
+    const a11yStrings = StringManager.getInstance().getA11yStrings();
+    const a11y = a11yStrings.common;
+    const screenSummary = a11yStrings[screenKeyFor(model.kind)].screenSummary;
+    const unknownStringProperty = StringManager.getInstance().getCommonStrings().unknownStringProperty;
     const status = statusText(model);
     const detailsProperty = new DerivedProperty(
       [
@@ -75,13 +91,10 @@ export class ConfigurationSummary extends ScreenSummaryContent {
       },
     );
     super({
-      playAreaContent: a11y.screenSummary.playAreaStringProperty,
-      controlAreaContent: a11y.screenSummary.controlAreaStringProperty,
+      playAreaContent: screenSummary.playAreaStringProperty,
+      controlAreaContent: screenSummary.controlAreaStringProperty,
       currentDetailsContent: detailsProperty,
-      interactionHintContent:
-        model.kind === "fill"
-          ? StringManager.getInstance().getStrings().common.helpStringProperty
-          : a11y.screenSummary.interactionHintStringProperty,
+      interactionHintContent: screenSummary.interactionHintStringProperty,
     });
     this.detailsProperty = detailsProperty;
     this.status = status;

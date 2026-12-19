@@ -97,6 +97,55 @@
     "down": "un electrón de espín abajo",
     "pair": "dos electrones emparejados"
   },
+  "keyboard": {
+    "heading": "Diagrama de orbitales",
+    "cycle": "Alternar vacío, ↑, ↑↓",
+    "up": "Añadir un electrón de espín arriba",
+    "down": "Añadir un electrón de espín abajo",
+    "remove": "Quitar un electrón"
+  },
+  "a11y": {
+    "common": {
+      "currentDetails": "Objetivo {{species}}, Z={{z}}, carga={{charge}}. Diagrama: {{count}} electrones. Configuración {{configuration}}. {{status}}",
+      "elementButton": "{{z}} {{symbol}}",
+      "responses": {
+        "diagramUpdated": "{{count}} electrones en el diagrama: {{configuration}}.",
+        "diagramCleared": "Diagrama vaciado.",
+        "detailsShown": "Números cuánticos mostrados.",
+        "detailsHidden": "Números cuánticos ocultos.",
+        "shellsShown": "Electrones por capa mostrados.",
+        "shellsHidden": "Electrones por capa ocultos."
+      }
+    },
+    "fillOrbitals": {
+      "screenSummary": {
+        "playArea": "Las casillas muestran ocupación y proyecciones de espín. La notación sigue al diagrama.",
+        "controlArea": "Elija un elemento o ion, seleccione casillas y use los botones con nombre. Reiniciar restaura esta pantalla.",
+        "interactionHint": "Haga clic en un orbital para alternarlo: vacío → ↑ → ↑↓ → vacío. Arrastre ↑ o ↓ desde la bandeja a un orbital, arrastre una flecha a otro orbital, o fuera del diagrama para quitarla. Teclado: Espacio alterna, U añade ↑, D añade ↓, Supr quita."
+      }
+    },
+    "periodicPatterns": {
+      "screenSummary": {
+        "playArea": "Las casillas muestran ocupación y proyecciones de espín. La notación sigue al diagrama.",
+        "controlArea": "Elija un elemento o ion, seleccione casillas y use los botones con nombre. Reiniciar restaura esta pantalla.",
+        "interactionHint": "Seleccione casillas orbitales o use los botones de acción para igualar la configuración objetivo."
+      }
+    },
+    "ions": {
+      "screenSummary": {
+        "playArea": "Las casillas muestran ocupación y proyecciones de espín. La notación sigue al diagrama.",
+        "controlArea": "Elija un elemento o ion, seleccione casillas y use los botones con nombre. Reiniciar restaura esta pantalla.",
+        "interactionHint": "Seleccione casillas orbitales o use los botones de acción para igualar la configuración objetivo."
+      }
+    },
+    "configurationDetective": {
+      "screenSummary": {
+        "playArea": "Las casillas muestran ocupación y proyecciones de espín. La notación sigue al diagrama.",
+        "controlArea": "Elija un elemento o ion, seleccione casillas y use los botones con nombre. Reiniciar restaura esta pantalla.",
+        "interactionHint": "Seleccione casillas orbitales o use los botones de acción para igualar la configuración objetivo."
+      }
+    }
+  },
   "preferences": {
     "title": "Simulación",
     "note": "Use Visual e Idioma para el modo proyector y el idioma.",
@@ -104,29 +153,5 @@
     "throughKrypton": "Hasta el kriptón (Z = 1–36)",
     "throughXenon": "Hasta el xenón (Z = 1–54)",
     "throughRadon": "Hasta el radón (Z = 1–86, con los lantánidos)"
-  },
-  "a11y": {
-    "screenSummary": {
-      "playArea": "Las casillas muestran ocupación y proyecciones de espín. La notación sigue al diagrama.",
-      "controlArea": "Elija un elemento o ion, seleccione casillas y use los botones con nombre. Reiniciar restaura esta pantalla.",
-      "interactionHint": "Seleccione casillas orbitales o use los botones de acción para igualar la configuración objetivo."
-    },
-    "currentDetails": "Objetivo {{species}}, Z={{z}}, carga={{charge}}. Diagrama: {{count}} electrones. Configuración {{configuration}}. {{status}}",
-    "elementButton": "{{z}} {{symbol}}",
-    "responses": {
-      "diagramUpdated": "{{count}} electrones en el diagrama: {{configuration}}.",
-      "diagramCleared": "Diagrama vaciado.",
-      "detailsShown": "Números cuánticos mostrados.",
-      "detailsHidden": "Números cuánticos ocultos.",
-      "shellsShown": "Electrones por capa mostrados.",
-      "shellsHidden": "Electrones por capa ocultos."
-    }
-  },
-  "keyboard": {
-    "heading": "Diagrama de orbitales",
-    "cycle": "Alternar vacío, ↑, ↑↓",
-    "up": "Añadir un electrón de espín arriba",
-    "down": "Añadir un electrón de espín abajo",
-    "remove": "Quitar un electrón"
   }
 }

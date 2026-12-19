@@ -46,7 +46,7 @@ export class ResponsiveScreenView extends ScreenView {
   private readonly swipe: DragListener;
   public constructor(options?: ScreenViewOptions) {
     super(options);
-    const strings = StringManager.getInstance().getOrbitalStrings().mobile;
+    const strings = StringManager.getInstance().getCommonStrings().mobile;
     this.clip.children = [this.background, this.column];
     this.scrollBar = new VSlider(this.invertedScroll, new Range(0, 1), {
       ...ELECTRON_CONFIGURATION_SLIDER_OPTIONS,

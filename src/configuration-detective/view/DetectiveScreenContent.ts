@@ -22,18 +22,18 @@ export const createDetectiveScreenContent = (
   helpers: ConfigurationScreenHelpers,
 ): Node[] => {
   const { text, button } = helpers;
-  const strings = StringManager.getInstance().getStrings(),
-    s = strings.common;
+  const s = StringManager.getInstance().getCommonStrings();
+  const prompts = StringManager.getInstance().getPromptStrings();
   const promptProperty = new DerivedProperty(
     [
       model.challengeIndexProperty,
-      strings.prompts.repairStringProperty,
-      strings.prompts.moveStringProperty,
-      strings.prompts.identifyStringProperty,
-      strings.prompts.isoelectronicStringProperty,
-      strings.prompts.classifyStringProperty,
+      prompts.repairStringProperty,
+      prompts.moveStringProperty,
+      prompts.identifyStringProperty,
+      prompts.isoelectronicStringProperty,
+      prompts.classifyStringProperty,
     ],
-    () => strings.prompts[`${model.challenge?.kind ?? "repair"}StringProperty`].value,
+    () => prompts[`${model.challenge?.kind ?? "repair"}StringProperty`].value,
   );
   const tile = (content: Node, fill: TPaint, name: string | TReadOnlyProperty<string>, answer: number) =>
     new RectangularPushButton({

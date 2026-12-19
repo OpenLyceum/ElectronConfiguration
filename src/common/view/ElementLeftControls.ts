@@ -8,7 +8,7 @@ import type { ConfigurationModel } from "../model/ConfigurationModel.js";
 import type { ConfigurationScreenHelpers } from "./ConfigurationScreenHelpers.js";
 
 export const createElementLeftControls = (model: ConfigurationModel, helpers: ConfigurationScreenHelpers): Node[] => {
-  const s = StringManager.getInstance().getStrings().common;
+  const s = StringManager.getInstance().getCommonStrings();
   return [
     new HBox({
       spacing: CONFIGURATION_SCREEN_VIEW_SETTINGS.SPINNER_ROW_SPACING,

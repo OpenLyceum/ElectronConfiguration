@@ -138,7 +138,7 @@ onReadyToLaunch(() => {
             }),
         })),
         screen.view,
-        { accessibleName: stringManager.getStrings().common.mobile.screenStringProperty },
+        { accessibleName: stringManager.getCommonStrings().mobile.screenStringProperty },
       );
       screen.view.setPortraitTools(new HBox({ children: [selector] }));
     }

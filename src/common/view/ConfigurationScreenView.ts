@@ -68,8 +68,7 @@ export class ConfigurationScreenView extends ResponsiveScreenView {
 
   public constructor(model: ConfigurationModel, options?: ScreenViewOptions, parts: ConfigurationScreenParts = {}) {
     super({ ...options, screenSummaryContent: new ConfigurationSummary(model) });
-    const strings = StringManager.getInstance().getStrings(),
-      s = strings.common;
+    const s = StringManager.getInstance().getCommonStrings();
 
     // ── Small factories ─────────────────────────────────────────────────────
     const text = (
@@ -173,7 +172,7 @@ export class ConfigurationScreenView extends ResponsiveScreenView {
       spacing: CONFIGURATION_SCREEN_VIEW_SETTINGS.TITLE_SPACING,
       children: [
         text(
-          strings.lessons[`${model.kind}StringProperty`],
+          StringManager.getInstance().getLessonStrings()[`${model.kind}StringProperty`],
           CONFIGURATION_SCREEN_VIEW_SETTINGS.TITLE_WIDTH,
           CONFIGURATION_SCREEN_VIEW_SETTINGS.TITLE_SIZE,
         ),
@@ -271,7 +270,7 @@ export class ConfigurationScreenView extends ResponsiveScreenView {
     selectedNode.visibleProperty = model.detailsProperty;
 
     // ── Accessible context responses ────────────────────────────────────────
-    const a11y = strings.a11y;
+    const a11y = StringManager.getInstance().getA11yStrings().common;
     const status = statusText(model);
     const diagramUtterance = new Utterance();
     model.diagramProperty.lazyLink((diagram) => {

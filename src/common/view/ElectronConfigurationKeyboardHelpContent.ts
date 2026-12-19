@@ -23,7 +23,7 @@ export type ElectronConfigurationKeyboardHelpContentOptions = {
 
 export class ElectronConfigurationKeyboardHelpContent extends TwoColumnKeyboardHelpContent {
   public constructor(options?: ElectronConfigurationKeyboardHelpContentOptions) {
-    const k = StringManager.getInstance().getStrings().keyboard;
+    const k = StringManager.getInstance().getKeyboardStrings();
     const orbitals = new KeyboardHelpSection(k.headingStringProperty, [
       KeyboardHelpSectionRow.labelWithIcon(
         k.cycleStringProperty,
