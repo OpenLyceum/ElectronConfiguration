@@ -249,8 +249,7 @@ const toSuperscript = (digits: string): string =>
     .join("");
 /** One term of a configuration: a noble-gas core like [Ar], or a subshell term like 3d⁶. */
 export type ConfigurationPart =
-  | { kind: "core"; text: string }
-  | { kind: "term"; text: string; subshell: number; l: number; count: number };
+  { kind: "core"; text: string } | { kind: "term"; text: string; subshell: number; l: number; count: number };
 export function configurationParts(counts: readonly number[], abbreviated = false): ConfigurationPart[] {
   let core = 0;
   if (abbreviated) {
