@@ -54,8 +54,8 @@ const fillingSubshell = (z: number): number => {
 /** Right-column content for Patterns in the Table. */
 export const createPatternsScreenContent = (model: ConfigurationModel, helpers: ConfigurationScreenHelpers): Node[] => {
   const { text, previewZProperty } = helpers;
-  const s = StringManager.getInstance().getStrings().common;
-  const a11y = StringManager.getInstance().getA11yStrings();
+  const s = StringManager.getInstance().getCommonStrings();
+  const a11y = StringManager.getInstance().getA11yStrings().common;
   // Rebuilt when the extent changes: four periods through Kr, five through Xe, six plus the lanthanide
   // row through Rn (laid out as in PeriodicTrends, with a "57–71" placeholder in group 3 of period 6).
   const table = new Node();

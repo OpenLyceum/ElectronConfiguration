@@ -41,9 +41,9 @@ export class ShellNode extends VBox {
     zProperty: TReadOnlyProperty<number | null>,
     maxN: number = SHELL_NODE_SETTINGS.DEFAULT_MAX_N,
   ) {
-    const strings = StringManager.getInstance().getStrings();
+    const s = StringManager.getInstance().getCommonStrings();
     const atom = new Node();
-    const caption = new Text(strings.common.shellCaptionStringProperty, {
+    const caption = new Text(s.shellCaptionStringProperty, {
       font: new PhetFont(SHELL_NODE_SETTINGS.CAPTION_FONT_SIZE),
       fill: Colors.textColorProperty,
       maxWidth: 2 * (NUCLEUS_RADIUS + maxN * RING_SPACING),

@@ -152,7 +152,8 @@ export class OrbitalBoardNode extends Node {
       label: null,
       ...providedOptions,
     };
-    const strings = StringManager.getInstance().getStrings();
+    const common = StringManager.getInstance().getCommonStrings();
+    const states = StringManager.getInstance().getStateStrings();
     const owned: { dispose(): void }[] = [];
     const levels = Math.min(options.levels, SUBSHELLS.length);
     const height = levels * LEVEL_HEIGHT;
@@ -173,7 +174,7 @@ export class OrbitalBoardNode extends Node {
         fill: Colors.textColorProperty,
         stroke: null,
       });
-      const axisLabel = new Text(strings.common.energyAxisStringProperty, {
+      const axisLabel = new Text(common.energyAxisStringProperty, {
         font: new PhetFont(ORBITAL_BOARD_NODE_SETTINGS.AXIS_LABEL_FONT_SIZE),
         fill: Colors.textColorProperty,
         rotation: -Math.PI / 2,
@@ -367,11 +368,11 @@ export class OrbitalBoardNode extends Node {
       const nameProperty = new DerivedProperty(
         [
           diagramProperty,
-          strings.common.orbitalStringProperty,
-          strings.states.emptyStringProperty,
-          strings.states.upStringProperty,
-          strings.states.downStringProperty,
-          strings.states.pairStringProperty,
+          common.orbitalStringProperty,
+          states.emptyStringProperty,
+          states.upStringProperty,
+          states.downStringProperty,
+          states.pairStringProperty,
         ],
         (diagram, pattern, e, u, down, pair) =>
           StringUtils.fillIn(pattern, {
@@ -527,7 +528,7 @@ export class OrbitalBoardNode extends Node {
     editable: TReadOnlyProperty<boolean>,
     owned: { dispose(): void }[],
   ): Node {
-    const strings = StringManager.getInstance().getStrings();
+    const common = StringManager.getInstance().getCommonStrings();
     const token = (spin: Spin) => {
       const node = new Node({
         cursor: "pointer",
@@ -574,7 +575,7 @@ export class OrbitalBoardNode extends Node {
       );
       return node;
     };
-    const label = new Text(strings.common.trayStringProperty, {
+    const label = new Text(common.trayStringProperty, {
       font: new PhetFont(ORBITAL_BOARD_NODE_SETTINGS.LABEL_FONT_SIZE),
       fill: Colors.textColorProperty,
       maxWidth: ORBITAL_BOARD_NODE_SETTINGS.LABEL_MAX_WIDTH,

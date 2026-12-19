@@ -35,7 +35,7 @@ const stepIon = (model: ConfigurationModel, board: OrbitalBoardNode, direction: 
 
 /** Ion picker and add/lose electron buttons. */
 export const createIonsLeftControls = (model: ConfigurationModel, helpers: ConfigurationScreenHelpers): Node[] => {
-  const s = StringManager.getInstance().getStrings().common;
+  const s = StringManager.getInstance().getCommonStrings();
   const { text, button, spinner, getBoard } = helpers;
   const ionName = (i: number) => {
     const ion = IONS[i];
@@ -74,7 +74,7 @@ export const createIonsTrayNode = (model: ConfigurationModel): Node => new Surro
 
 /** Right-column charge tally and neutralProperty-atom comparison diagram. */
 export const createIonsScreenContent = (model: ConfigurationModel, _helpers: ConfigurationScreenHelpers): Node[] => {
-  const s = StringManager.getInstance().getStrings().common;
+  const s = StringManager.getInstance().getCommonStrings();
   const neutralProperty = new DerivedProperty([model.zProperty], (z) => referenceDiagram(z));
   const neutralSlot = new Node();
   model.tableExtentProperty.link((extent) => {
@@ -115,7 +115,7 @@ export const createIonsScreenContent = (model: ConfigurationModel, _helpers: Con
 class SurroundingsNode extends Node {
   private readonly disposeSurroundings: () => void;
   public constructor(chargeProperty: TReadOnlyProperty<number>) {
-    const s = StringManager.getInstance().getStrings().common;
+    const s = StringManager.getInstance().getCommonStrings();
     const dots = new HBox({ spacing: CONFIGURATION_SCREEN_VIEW_SETTINGS.DOTS_SPACING });
     const frame = new Rectangle(
       0,
