@@ -34,7 +34,8 @@ by default).
 ## Neutral atoms, exceptions and checking
 
 The default extent covers `H–Rn` (`Z = 1–86`, with `La–Lu` in a detached `f` row and a `57–71`
-placeholder in group 3 of period 6). Preferences → Simulation or `?maxZ=36|54|86` narrows the sim
+placeholder in group 3 of period 6). That row has 15 elements although an `f` subshell holds 14
+electrons; the screen's info dialog notes that `La` or `Lu` is often placed in the `d` block. Preferences → Simulation or `?maxZ=36|54|86` narrows the sim
 to `H–Kr`, `H–Xe` or `H–Rn`, and `?z=1..86` sets the starting element on the neutral exploration
 screens.
 
@@ -56,8 +57,12 @@ strictly smaller core (`Ne` is `[He] 2s² 2p⁶`, `Kr` is `[Ar] 3d¹⁰ 4s² 4p�
 On **Fill the Orbitals**, **Next electron** steps through simple Aufbau intermediates and lands on
 the observed reference at the final electron (highlighting the `Cr`/`Cu` rearrangement). **Check**
 distinguishes wrong electron count, nonreference subshell occupation and Hund-rule spin mismatches
-(while blocking Pauli violations immediately), accepting any permutation of degenerate orbitals or
-global spin flip.
+(while blocking Pauli violations immediately), accepting any permutation of degenerate orbitals.
+Hund's rule is graded one subshell at a time: the unpaired arrows within a subshell must be parallel,
+but a whole subshell may point either way relative to another. Atoms with two open subshells are
+therefore graded leniently: `Cr` with five `3d ↑` and `4s ↓` is accepted, although its observed ground
+state (`⁷S`) has all six spins parallel. **Next electron** leaves a diagram alone once it holds the
+target's electrons, and says so when it has to rearrange a hand-built diagram.
 
 ## Curated ions
 

@@ -251,6 +251,8 @@ export const ORBITAL_BOARD_NODE_SETTINGS = {
   CHILDREN_Y: 6,
   CHILDREN_WIDTH: 6,
   CHILDREN_LINE_WIDTH: 3,
+  MARK_GLYPH_FONT_SIZE: 15,
+  MARK_GLYPH_GAP: 3,
   GLOW_CORNER_X: 6,
   GLOW_CORNER_Y: 6,
   /** Glow opacity (dimensionless). */

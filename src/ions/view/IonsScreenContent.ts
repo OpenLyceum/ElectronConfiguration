@@ -125,7 +125,7 @@ class SurroundingsNode extends Node {
       CONFIGURATION_SCREEN_VIEW_SETTINGS.FRAME_CORNER_X,
       CONFIGURATION_SCREEN_VIEW_SETTINGS.FRAME_CORNER_Y,
       {
-        stroke: Colors.panelBorderColorProperty,
+        stroke: Colors.diagramLineColorProperty,
         lineDash: [
           CONFIGURATION_SCREEN_VIEW_SETTINGS.FRAME_LINE_DASH_DASH,
           CONFIGURATION_SCREEN_VIEW_SETTINGS.FRAME_LINE_DASH_GAP,

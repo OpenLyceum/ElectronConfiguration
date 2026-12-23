@@ -44,6 +44,8 @@ const MESSAGES = [
   "solution",
   "limit",
   "anomaly",
+  "full",
+  "rebuilt",
 ] as const;
 export type Message = (typeof MESSAGES)[number];
 const sameDiagram = (a: Diagram, b: Diagram): boolean => a.length === b.length && a.every((bits, i) => bits === b[i]);
@@ -79,6 +81,11 @@ export class ConfigurationModel {
   public readonly marksProperty: TReadOnlyProperty<readonly SubshellMark[]> = this._marksProperty;
   /** Fires with the orbital index when Pauli blocks an electron, so the view can shake that box. */
   public readonly pauliEmitter = new Emitter<[number]>({ parameters: [{ valueType: "number" }] });
+  /**
+   * Fires each time an action produces feedback (every message but "ready"), after the message and marks are
+   * set. Unlike messageProperty it also fires when the same feedback repeats, so a second wrong answer is heard.
+   */
+  public readonly feedbackEmitter = new Emitter();
   /** Detective: which challenges have been solved without revealing the answer. */
   private readonly _solvedProperty = new Property<readonly boolean[]>(CHALLENGES.map(() => false));
   public readonly solvedProperty: TReadOnlyProperty<readonly boolean[]> = this._solvedProperty;
@@ -100,6 +107,8 @@ export class ConfigurationModel {
     this.tableExtentProperty = tableExtentProperty ?? (ownedExtent as TReadOnlyProperty<TableExtent>);
     this.zProperty.lazyLink(() => {
       if (kind === "patterns") {
+        // An element picked during autoplay gets its full time on screen.
+        this.autoplayElapsed = 0;
         this.chargeProperty.value = 0;
         this.clearHistory();
         this._diagramProperty.value = referenceDiagram(this.zProperty.value);
@@ -139,7 +148,8 @@ export class ConfigurationModel {
   }
   /**
    * Keeps Z, the ion list and Fill's diagram inside the current extent. Shrinking the table clamps Z (and
-   * the ion), and clears a Fill diagram that uses subshells the smaller diagram no longer draws.
+   * the ion), clears a Fill diagram that uses subshells the smaller diagram no longer draws, and drops such
+   * diagrams from the undo history. A selected orbital that is no longer drawn goes back to 1s.
    */
   private applyExtent(): void {
     const extent = this.tableExtentProperty.value;
@@ -150,13 +160,35 @@ export class ConfigurationModel {
       const last = extent.ionCount - 1;
       this.ionIndexProperty.setValueAndRange(Math.min(this.ionIndexProperty.value, last), new Range(0, last));
     }
-    if (
-      this.kind === "fill" &&
-      subshellCounts(this.diagramProperty.value).some((c, i) => c > 0 && i >= extent.levels)
-    ) {
-      this.clearHistory();
-      this._diagramProperty.value = emptyDiagram();
+    if (this.kind === "fill") {
+      const fits = (diagram: Diagram) => subshellCounts(diagram).every((c, i) => c === 0 || i < extent.levels);
+      if (fits(this.diagramProperty.value)) {
+        // Dropping entries can leave equal neighbours; skip those so Undo always reverses a visible change.
+        const kept = [...this.history.filter(fits), this.diagramProperty.value];
+        this.history = kept.filter((d, i) => {
+          const next = kept[i + 1];
+          return next !== undefined && !sameDiagram(d, next);
+        });
+      } else {
+        this.clearHistory();
+        this._diagramProperty.value = emptyDiagram();
+      }
     }
+    if ((ORBITALS[this.selectedProperty.value]?.subshell ?? 0) >= this.drawnLevels) {
+      this.selectedProperty.reset();
+    }
+  }
+  /**
+   * Subshells this screen's diagram draws, from 1s. Only Fill needs the empty subshell above the last filled
+   * one (for promoted electrons); Detective challenges all sit within H–Kr.
+   */
+  public get drawnLevels(): number {
+    const extent = this.tableExtentProperty.value;
+    return this.kind === "detective"
+      ? TableExtent.KRYPTON.levels
+      : this.kind === "fill"
+        ? extent.levels
+        : extent.levels - 1;
   }
   public get challenge() {
     return CHALLENGES[this.challengeIndexProperty.value] ?? CHALLENGES[0];
@@ -201,9 +233,16 @@ export class ConfigurationModel {
   private bitsAt(index: number): number {
     return this.diagramProperty.value[index] ?? 0;
   }
+  /** Sets the status message and, unless it is the idle prompt, reports it as new feedback. */
+  private report(message: Message): void {
+    this.messageProperty.value = message;
+    if (message !== "ready") {
+      this.feedbackEmitter.emit();
+    }
+  }
   private rejectPauli(index: number): void {
-    this.messageProperty.value = "pauli";
     this.pauliEmitter.emit(index);
+    this.report("pauli");
   }
   /** Adds an electron with the given spin projection to an orbital; Pauli blocks a duplicate. */
   public place(index: number, spin: Spin): void {
@@ -262,7 +301,7 @@ export class ConfigurationModel {
       this._diagramProperty.value = next;
       this._marksProperty.value = noMarks();
     }
-    this.messageProperty.value = message;
+    this.report(message);
   }
   public undo(): void {
     const previous = this.history.pop();
@@ -276,13 +315,22 @@ export class ConfigurationModel {
     this.commit(emptyDiagram());
   }
   /**
-   * Guided aufbau step: rebuilds the diagram with one more electron by the simple filling rule. The final
-   * step shows the observed reference, so for Cr and Cu the 4s/3d rearrangement appears on the last press.
+   * Guided aufbau step: one more electron by the simple filling rule. The final step shows the observed
+   * reference, so for Cr and Cu the 4s/3d rearrangement appears on the last press. A diagram that already has
+   * enough electrons is left alone, and the message says so when the step has to rearrange the student's work.
    */
   public nextElectron(): void {
     const z = this.zProperty.value,
-      count = Math.min(this.countProperty.value + 1, z);
-    this.commit(guidedDiagram(z, count), count === z && isFillingException(z) ? "anomaly" : "ready");
+      current = this.diagramProperty.value,
+      count = this.countProperty.value;
+    if (count >= z) {
+      this.report(count === z ? "full" : "count");
+      return;
+    }
+    const next = guidedDiagram(z, count + 1);
+    const rebuilt =
+      !sameDiagram(current, guidedDiagram(z, count)) && current.some((bits, i) => (bits & ~(next[i] ?? 0)) !== 0);
+    this.commit(next, rebuilt ? "rebuilt" : count + 1 === z && isFillingException(z) ? "anomaly" : "ready");
   }
   public showGround(): void {
     this.revealed = true;
@@ -292,11 +340,11 @@ export class ConfigurationModel {
     const z = this.zProperty.value,
       q = this.chargeProperty.value,
       result = assess(this.diagramProperty.value, z, q);
-    this.messageProperty.value = result;
     this._marksProperty.value = subshellMarks(this.diagramProperty.value, z, q);
     if (this.kind === "detective" && result === "ground" && !this.revealed) {
       this.markSolved();
     }
+    this.report(result);
   }
   private markSolved(): void {
     const solved = this.solvedProperty.value.slice();
@@ -310,12 +358,12 @@ export class ConfigurationModel {
     }
     const next = this.chargeProperty.value + direction;
     if (next < Math.min(0, ion.q) || next > Math.max(0, ion.q)) {
-      this.messageProperty.value = "limit";
+      this.report("limit");
       return;
     }
     this.chargeProperty.value = next;
     this._diagramProperty.value = referenceDiagram(ion.z, next);
-    this.messageProperty.value = next === ion.q ? "correct" : "ready";
+    this.report(next === ion.q ? "correct" : "ready");
   }
   public answer(value: number): void {
     const c = this.challenge;
@@ -328,10 +376,10 @@ export class ConfigurationModel {
         : c.kind === "isoelectronic"
           ? value === c.z - c.q
           : value === (assess(this.diagramProperty.value, c.z, c.q) === "ground" ? 0 : 1);
-    this.messageProperty.value = correct ? "correct" : "again";
     if (correct) {
       this.markSolved();
     }
+    this.report(correct ? "correct" : "again");
   }
   public nextChallenge(): void {
     this.challengeIndexProperty.value = (this.challengeIndexProperty.value + 1) % CHALLENGES.length;
@@ -379,6 +427,7 @@ export class ConfigurationModel {
     this.messageProperty.dispose();
     this._marksProperty.dispose();
     this.pauliEmitter.dispose();
+    this.feedbackEmitter.dispose();
     this._solvedProperty.dispose();
     this.autoplayProperty.dispose();
     this.disposeExtent();

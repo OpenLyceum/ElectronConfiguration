@@ -6,12 +6,14 @@
  * bar under each subshell.
  *
  * Editing (Fill the Orbitals, Detective repair/move): click a box to cycle empty → ↑ → ↑↓ → empty; drag
- * ↑/↓ from the tray onto a box; drag an arrow to another box, or off the diagram to remove it. Keyboard:
- * Space/Enter cycles, U adds ↑, D adds ↓, Delete/Backspace removes. Read-only boards still let a box be
- * selected so its quantum numbers can be shown.
+ * ↑/↓ from the tray onto a box; drag an arrow to another box, or off the diagram to remove it. Releasing a
+ * click outside its box, or an interrupted drag, changes nothing. Keyboard: Space/Enter cycles, U adds ↑,
+ * D adds ↓, Delete/Backspace removes. Pointing at or focusing a box selects it, on read-only boards too, so
+ * its quantum numbers can be read without editing it.
  *
  * Feedback is drawn on the diagram: Pauli rejections shake the box, newly placed arrows pop in, and
- * per-subshell marks (after Check, or the Cr/Cu note) outline the subshell.
+ * per-subshell marks (after Check, or the Cr/Cu note) outline the subshell. Check marks also carry ✓ or ✗ and
+ * the note a dashed outline, so no mark relies on color alone.
  */
 import { DerivedProperty, type NumberProperty, type TReadOnlyProperty } from "scenerystack/axon";
 import { Bounds2, Vector2 } from "scenerystack/dot";
@@ -57,6 +59,8 @@ const markColor = (mark: SubshellMark): TPaint =>
       : mark === "note"
         ? Colors.noteColorProperty
         : null;
+
+const markGlyph = (mark: SubshellMark): string | null => (mark === "ok" ? "✓" : mark === "fault" ? "✗" : null);
 
 export type OrbitalBoardOptions = {
   /** Enables editing (while `editableProperty` is true). Without it the board is read-only. */
@@ -213,7 +217,7 @@ export class OrbitalBoardNode extends Node {
       // Capacity bar: fills as the subshell fills (2, 6 or 10 electrons).
       const capacity = 2 * indices.length;
       const track = new Rectangle(x, y + BOX_HEIGHT + 3, width, ORBITAL_BOARD_NODE_SETTINGS.TRACK_HEIGHT, {
-        fill: Colors.panelBorderColorProperty,
+        fill: Colors.diagramLineColorProperty,
       });
       const fill = new Rectangle(x, y + BOX_HEIGHT + 3, 0, ORBITAL_BOARD_NODE_SETTINGS.FILL_HEIGHT, {
         fill: blockColor(s.l),
@@ -242,7 +246,9 @@ export class OrbitalBoardNode extends Node {
         child.dispose();
       }
       marks.children = groupBounds.flatMap((bounds, subshell) => {
-        const color = markColor(values[subshell] ?? null);
+        const mark = values[subshell] ?? null;
+        const color = markColor(mark);
+        const glyph = markGlyph(mark);
         return color
           ? [
               new Rectangle(
@@ -256,7 +262,7 @@ export class OrbitalBoardNode extends Node {
                   stroke: color,
                   lineWidth: ORBITAL_BOARD_NODE_SETTINGS.CHILDREN_LINE_WIDTH,
                   lineDash:
-                    values[subshell] === "note"
+                    mark === "note"
                       ? [
                           ORBITAL_BOARD_NODE_SETTINGS.ON_MARKS_LINE_DASH_DASH,
                           ORBITAL_BOARD_NODE_SETTINGS.ON_MARKS_LINE_DASH_GAP,
@@ -264,6 +270,19 @@ export class OrbitalBoardNode extends Node {
                       : [],
                 },
               ),
+              ...(glyph
+                ? [
+                    new Text(glyph, {
+                      font: new PhetFont({ size: ORBITAL_BOARD_NODE_SETTINGS.MARK_GLYPH_FONT_SIZE, weight: "bold" }),
+                      fill: color,
+                      left:
+                        bounds.right +
+                        ORBITAL_BOARD_NODE_SETTINGS.MARKS_X_DILATION +
+                        ORBITAL_BOARD_NODE_SETTINGS.MARK_GLYPH_GAP,
+                      centerY: bounds.centerY,
+                    }),
+                  ]
+                : []),
             ]
           : [];
       });
@@ -326,11 +345,11 @@ export class OrbitalBoardNode extends Node {
       const right = Math.max(dLeft + columnWidth(2), (COLUMN_X[maxL] ?? 0) + columnWidth(maxL));
       const area = new Bounds2(dLeft, levelTop(dLevel) + LEVEL_HEIGHT + 6, right, height);
       const place = () => {
-        inset.setScaleMagnitude(1);
-        const scale = Math.min(1, area.width / inset.width, area.height / inset.height);
+        // Local bounds only: while this runs as a localBounds listener, the inset's own bounds are stale.
+        const local = inset.localBounds;
+        const scale = Math.min(1, area.width / local.width, area.height / local.height);
         inset.setScaleMagnitude(scale);
-        inset.centerX = area.centerX;
-        inset.bottom = area.bottom;
+        inset.setTranslation(area.centerX - scale * local.centerX, area.bottom - scale * local.bottom);
       };
       inset.localBoundsProperty.lazyLink(place);
       place();
@@ -404,6 +423,18 @@ export class OrbitalBoardNode extends Node {
         };
         selected.link(onSelected);
         owned.push({ dispose: () => selected.unlink(onSelected) });
+        // Pointing at or focusing a box selects it, so its quantum numbers can be read without editing it.
+        const select = () => {
+          selected.value = index;
+        };
+        box.addInputListener({
+          enter: (event) => {
+            if (!event.pointer.attachedListener) {
+              select();
+            }
+          },
+          focus: select,
+        });
       }
       const activate = () => {
         if (model && canEdit()) {
@@ -437,17 +468,20 @@ export class OrbitalBoardNode extends Node {
         },
         end: (event) => {
           box.up.opacity = box.down.opacity = 1;
-          if (dragged && model) {
-            this.floating.visible = false;
-            const point = event ? this.globalToLocalPoint(event.pointer.point) : null;
-            const target = point ? this.boxAt(point) : null;
-            if (target === null) {
-              model.removeOne(index);
-            } else {
-              model.move(index, target);
+          this.floating.visible = false;
+          // No event means the press was interrupted (touch cancel, rotation): the electron stays put.
+          if (event) {
+            const point = this.globalToLocalPoint(event.pointer.point);
+            if (dragged && model) {
+              const target = this.boxAt(point);
+              if (target === null) {
+                model.removeOne(index);
+              } else {
+                model.move(index, target);
+              }
+            } else if (this.boxContains(index, point)) {
+              activate();
             }
-          } else if (event) {
-            activate();
           }
           dragged = false;
         },
@@ -607,21 +641,20 @@ export class OrbitalBoardNode extends Node {
     this.floating.visible = true;
   }
 
+  /** Whether a board-local point is on (or just outside) an orbital's box. */
+  private boxContains(index: number, point: Vector2): boolean {
+    const position = this.positions[index];
+    return (
+      position !== undefined &&
+      new Bounds2(position.x, position.y, position.x + BOX_WIDTH, position.y + BOX_HEIGHT)
+        .dilated(ORBITAL_BOARD_NODE_SETTINGS.DILATED_DILATION)
+        .containsPoint(point)
+    );
+  }
+
   /** The orbital index under a board-local point, or null. */
   private boxAt(point: Vector2): number | null {
-    for (const box of this.boxes) {
-      const position = box ? this.positions[box.index] : undefined;
-      if (
-        box &&
-        position &&
-        new Bounds2(position.x, position.y, position.x + BOX_WIDTH, position.y + BOX_HEIGHT)
-          .dilated(ORBITAL_BOARD_NODE_SETTINGS.DILATED_DILATION)
-          .containsPoint(point)
-      ) {
-        return box.index;
-      }
-    }
-    return null;
+    return this.boxes.find((box) => box && this.boxContains(box.index, point))?.index ?? null;
   }
 
   private pop(arrow: Node): void {

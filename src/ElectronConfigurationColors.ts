@@ -64,6 +64,15 @@ const ElectronConfigurationColors = {
   }),
 
   /**
+   * Thin lines drawn directly on the screen background: shell rings, empty capacity bars, the surroundings
+   * frame. At least 3:1 against the background in both profiles.
+   */
+  diagramLineColorProperty: new ProfileColorProperty(ElectronConfigurationNamespace, "diagramLine", {
+    default: "#5c729c",
+    projector: "#767676",
+  }),
+
+  /**
    * Text color for labels, readouts, and general UI text.
    * Near-white in default mode; near-black in projector mode.
    */

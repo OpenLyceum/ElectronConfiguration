@@ -75,7 +75,7 @@ export class ShellNode extends VBox {
         const radius = NUCLEUS_RADIUS + n * RING_SPACING;
         children.push(
           new Circle(radius, {
-            stroke: Colors.panelBorderColorProperty,
+            stroke: Colors.diagramLineColorProperty,
             lineWidth: SHELL_NODE_SETTINGS.MULTILINK_LINE_WIDTH,
           }),
         );

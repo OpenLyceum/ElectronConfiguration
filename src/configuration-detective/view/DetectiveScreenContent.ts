@@ -1,7 +1,7 @@
 /**
  * Configuration Detective — promptProperty, large answer tiles, and a progressProperty row of stars.
  */
-import { DerivedProperty, type TReadOnlyProperty } from "scenerystack/axon";
+import { DerivedProperty, PatternStringProperty, type TReadOnlyProperty } from "scenerystack/axon";
 import { StringUtils } from "scenerystack/phetcommon";
 import { HBox, type Node, Rectangle, RichText, Text, type TPaint, VBox } from "scenerystack/scenery";
 import { PhetFont, StarNode } from "scenerystack/scenery-phet";
@@ -23,6 +23,7 @@ export const createDetectiveScreenContent = (
 ): Node[] => {
   const { text, button } = helpers;
   const s = StringManager.getInstance().getCommonStrings();
+  const a11y = StringManager.getInstance().getA11yStrings().common;
   const prompts = StringManager.getInstance().getPromptStrings();
   const promptProperty = new DerivedProperty(
     [
@@ -35,7 +36,7 @@ export const createDetectiveScreenContent = (
     ],
     () => prompts[`${model.challenge?.kind ?? "repair"}StringProperty`].value,
   );
-  const tile = (content: Node, fill: TPaint, name: string | TReadOnlyProperty<string>, answer: number) =>
+  const tile = (content: Node, fill: TPaint, name: TReadOnlyProperty<string>, answer: number) =>
     new RectangularPushButton({
       ...FLAT_RECTANGULAR_BUTTON_OPTIONS,
       baseColor: fill,
@@ -46,9 +47,13 @@ export const createDetectiveScreenContent = (
       listener: () => model.answer(answer),
     });
   const choices = new HBox({ spacing: CONFIGURATION_SCREEN_VIEW_SETTINGS.CHOICES_SPACING });
+  const tileNames: PatternStringProperty<{ z: number; symbol: string }>[] = [];
   model.challengeIndexProperty.link(() => {
     for (const child of choices.children.slice()) {
       child.disposeSubtree();
+    }
+    for (const name of tileNames.splice(0)) {
+      name.dispose();
     }
     const c = model.challenge;
     if (c?.kind === "classify") {
@@ -82,8 +87,11 @@ export const createDetectiveScreenContent = (
         ),
       ];
     } else {
-      choices.children = (c?.options ?? []).map((z) =>
-        tile(
+      choices.children = (c?.options ?? []).map((z) => {
+        const symbol = SYMBOLS[z - 1] ?? "";
+        const name = new PatternStringProperty(a11y.elementButtonStringProperty, { z, symbol });
+        tileNames.push(name);
+        return tile(
           new VBox({
             spacing: CONFIGURATION_SCREEN_VIEW_SETTINGS.CHOICE_TILE_SPACING,
             children: [
@@ -91,7 +99,7 @@ export const createDetectiveScreenContent = (
                 font: new PhetFont(CONFIGURATION_SCREEN_VIEW_SETTINGS.CHOICES_FONT_SIZE),
                 fill: Colors.controlSurfaceTextColorProperty,
               }),
-              new Text(SYMBOLS[z - 1] ?? "", {
+              new Text(symbol, {
                 font: new PhetFont({
                   size: CONFIGURATION_SCREEN_VIEW_SETTINGS.CREATE_DETECTIVE_SIZE,
                   weight: "bold",
@@ -102,10 +110,10 @@ export const createDetectiveScreenContent = (
           }),
           // Neutral tiles: block colours would give the answer away (e.g. only Mg is in the s block).
           Colors.controlSurfaceColorProperty,
-          SYMBOLS[z - 1] ?? "",
+          name,
           z,
-        ),
-      );
+        );
+      });
     }
   });
   choices.visibleProperty = new DerivedProperty(

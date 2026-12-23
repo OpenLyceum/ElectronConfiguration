@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 test.setTimeout(35_000);
 
@@ -132,13 +132,88 @@ test("detective classifies promotion, offers move challenges, and masks identifi
   await expect(page.locator("p").filter({ hasText: "Solved 2 of 8" }).first()).toBeAttached();
   await next.press("Space");
   await expect(page.locator("p").filter({ hasText: "Target Unknown element, Z=?" }).first()).toBeAttached();
-  await page.getByRole("button", { name: "Mg", exact: true }).press("Space");
+  await page.getByRole("button", { name: "12 Mg", exact: true }).press("Space");
   await expect(
     page
       .locator("p")
       .filter({ hasText: /^Correct\.$/ })
       .first(),
   ).toBeAttached();
+});
+
+/** Records every aria-live announcement; returns a reader for the texts heard so far. */
+const recordAnnouncements = async (page: Page) => {
+  await page.evaluate(() => {
+    const heard: string[] = [];
+    (window as unknown as { heard: string[] }).heard = heard;
+    new MutationObserver((records) => {
+      for (const { target } of records) {
+        const element = target instanceof Element ? target : target.parentElement;
+        const text = element?.closest("[aria-live]")?.textContent;
+        if (text) {
+          heard.push(text);
+        }
+      }
+    }).observe(document.body, { subtree: true, childList: true, characterData: true });
+  });
+  return () => page.evaluate(() => (window as unknown as { heard: string[] }).heard);
+};
+
+test("an interrupted drag, or a click released elsewhere, changes nothing", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/?screens=1&showHomeScreen=false&maxZ=36&ea");
+  const box = (state: string) => page.getByRole("button", { name: `2p, orbital 1: ${state}`, exact: true });
+  await expect(box("empty")).toBeAttached();
+  await page.mouse.move(216, 415);
+  await page.mouse.down();
+  await page.mouse.move(700, 700, { steps: 5 });
+  await page.mouse.up();
+  await expect(box("empty")).toBeAttached();
+  await page.mouse.click(216, 415);
+  await expect(box("one up-spin electron")).toBeAttached();
+  // Rotating to portrait interrupts the drag.
+  await page.mouse.move(216, 415);
+  await page.mouse.down();
+  await page.mouse.move(400, 600, { steps: 5 });
+  await page.setViewportSize({ width: 390, height: 844 });
+  // The sim relays out on the next frame; wait for it before letting go.
+  await page.waitForFunction(() => document.querySelector("#sim")?.getBoundingClientRect().width === 390);
+  await page.mouse.up();
+  await expect(box("one up-spin electron")).toBeAttached();
+});
+
+test("focusing an orbital shows its quantum numbers without editing it", async ({ page }) => {
+  await page.goto("/?screens=1&showHomeScreen=false&ea");
+  await page.getByRole("checkbox", { name: "Show quantum numbers" }).press("Space");
+  await page.getByRole("button", { name: "2p, orbital 3: empty", exact: true }).focus();
+  await expect(page.locator("p").filter({ hasText: "Selected: 2p, 3" }).first()).toBeAttached();
+  await expect(page.getByRole("button", { name: "2p, orbital 3: empty", exact: true })).toBeAttached();
+});
+
+test("announces Check faults, each new challenge and repeated wrong answers", async ({ page }) => {
+  await page.goto("/?screens=4&showHomeScreen=false&ea");
+  const next = page.getByRole("button", { name: "Next challenge", exact: true });
+  await expect(next).toBeAttached();
+  const heard = await recordAnnouncements(page);
+  await page.getByRole("button", { name: "Check", exact: true }).press("Space");
+  await expect.poll(async () => (await heard()).join("\n")).toContain("Subshells to fix: 2p.");
+  for (let i = 0; i < 4; i++) {
+    await next.press("Space");
+  }
+  const identify = "Which neutral element has this configuration? Unknown element. Diagram: 1s² 2s² 2p⁶ 3s².";
+  await expect.poll(async () => (await heard()).join("\n")).toContain(identify);
+  expect((await heard()).join("\n")).not.toContain("12 electrons");
+  await next.press("Space");
+  await expect
+    .poll(async () => (await heard()).join("\n"))
+    .toContain("as this ion? Target: Na⁺. Diagram: 1s² 2s² 2p⁶.");
+  expect((await heard()).join("\n")).not.toContain("10 electrons");
+  await expect(page.locator("p").filter({ hasText: "10 electrons" })).toHaveCount(0);
+  const again = async () => (await heard()).filter((text) => text.startsWith("Try again")).length;
+  await page.getByRole("button", { name: "11 Na", exact: true }).press("Space");
+  await expect.poll(again).toBe(1);
+  await page.getByRole("button", { name: "18 Ar", exact: true }).press("Space");
+  await expect.poll(again).toBe(2);
 });
 
 for (const locale of ["en", "fr", "es"]) {

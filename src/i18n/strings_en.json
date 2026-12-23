@@ -18,9 +18,9 @@
     "details": "Show quantum numbers",
     "full": "Full configuration",
     "short": "Noble-gas shorthand",
-    "target": "Target: {{species}} · {{electrons}} electrons",
+    "target": "Target: {{species}} · {{electrons}}",
     "schematic": "Rows follow a filling guide, not measured energy spacings. Arrows label spin projections.",
-    "capacity": "s: 1 orbital / 2 electrons · p: 3 / 6 · d: 5 / 10",
+    "capacity": "s: 1 orbital / 2 electrons · p: 3 / 6 · d: 5 / 10 · f: 7 / 14",
     "rules": "Pauli: at most two opposite arrows per orbital. Hund: occupy equal-energy orbitals separately with parallel arrows before pairing. Aufbau is a filling guide with observed exceptions.",
     "core": "Inner-shell electrons: {{core}} · outermost-shell electrons: {{outer}}",
     "transition": "For d-block chemistry, the d electrons can also participate in bonding.",
@@ -29,7 +29,7 @@
     "addElectron": "Gain one electron",
     "loseElectron": "Lose one electron",
     "neutral": "Neutral atom",
-    "ionRule": "The nucleus stays fixed. Cations lose electrons; anions gain electrons. For these transition-metal cations, remove ns electrons before (n−1)d electrons.",
+    "ionRule": "The nucleus stays fixed. Cations lose electrons; anions gain electrons. Cations lose the electrons with the highest n first, and np before ns: Sn loses 5p before 5s, and transition metals lose ns before (n−1)d.",
     "ionScope": "Common-ion configuration model; it does not predict whether an isolated ion is stable.",
     "nextChallenge": "Next challenge",
     "groundChoice": "Ground-state filling",
@@ -41,7 +41,7 @@
       "help": "Use the scroll bar, wheel, or swipe outside controls. Keyboard focus brings controls into view.",
       "screen": "Screen"
     },
-    "current": "Current: {{species}} · {{electrons}} electrons",
+    "current": "Current: {{species}} · {{electrons}}",
     "targetSpecies": "Target: {{species}}",
     "sBlock": "s block",
     "pBlock": "p block",
@@ -60,12 +60,18 @@
     "progress": "Solved {{solved}} of {{total}}",
     "observed": "Observed:",
     "predicted": "Filling rule:",
-    "fBlock": "f block"
+    "fBlock": "f block",
+    "lanthanideRow": "La–Lu are drawn together as one f-block row. That row has 15 elements, but an f subshell holds only 14 electrons, so one of them (La or Lu, depending on the table) is often placed in the d block instead.",
+    "electronCount": {
+      "zero": "0 electrons",
+      "one": "1 electron",
+      "other": "{{count}} electrons"
+    }
   },
   "messages": {
     "ready": "Explore the diagram or check your prediction.",
     "pauli": "Pauli: that spin projection is already occupied in this orbital. The opposite spin may share it.",
-    "count": "The target needs {{target}} electrons; the diagram has {{count}}.",
+    "count": "The target needs {{target}}; the diagram has {{count}}.",
     "higher": "The electron count is right. This allowed occupancy does not match the ground-state reference. Check which subshells are occupied.",
     "hund": "The subshell counts are right. For ground-state filling, spread parallel arrows among equal-energy orbitals before pairing.",
     "ground": "Matches ground-state filling. Equivalent orbital choices and reversed spin arrows are accepted.",
@@ -76,7 +82,9 @@
     "ionReady": "Gain or lose electrons one at a time until the diagram shows the target ion.",
     "choose": "Choose an answer.",
     "limit": "That step would go past the target ion or the neutral atom. Try the other button.",
-    "anomaly": "Last electron placed. The observed ground state rearranges electrons relative to the simple filling rule."
+    "anomaly": "Last electron placed. The observed ground state rearranges electrons relative to the simple filling rule.",
+    "full": "The diagram already has the {{target}} the target needs. Use Check, or remove an electron first.",
+    "rebuilt": "The diagram was rebuilt to follow the filling guide, with one more electron."
   },
   "lessons": {
     "fill": "Build an orbital diagram",
@@ -102,47 +110,54 @@
     "cycle": "Cycle empty, ↑, ↑↓",
     "up": "Add a spin-up electron",
     "down": "Add a spin-down electron",
-    "remove": "Remove one electron"
+    "remove": "Remove one electron",
+    "select": "Select an orbital"
   },
   "a11y": {
     "common": {
-      "currentDetails": "Target {{species}}, Z={{z}}, charge={{charge}}. Diagram: {{count}} electrons. Configuration {{configuration}}. {{status}}",
+      "currentDetails": "Target {{species}}, Z={{z}}, charge={{charge}}. Diagram: {{electrons}}. Configuration {{configuration}}. {{status}}",
+      "currentElementDetails": "Current element {{species}}, Z={{z}}. Diagram: {{electrons}}. Configuration {{configuration}}. {{status}}",
+      "currentIonDetails": "Current species {{species}}, Z={{z}}, charge={{charge}}. Target ion {{target}}. Diagram: {{electrons}}. Configuration {{configuration}}. {{status}}",
+      "currentDetailsNoCount": "Target {{species}}, Z={{z}}, charge={{charge}}. Configuration {{configuration}}. {{status}}",
+      "faultySubshells": "Subshells to fix: {{subshells}}.",
       "elementButton": "{{z}} {{symbol}}",
       "responses": {
-        "diagramUpdated": "{{count}} electrons in diagram: {{configuration}}.",
+        "diagramUpdated": "{{electrons}} in diagram: {{configuration}}.",
         "diagramCleared": "Diagram cleared.",
         "detailsShown": "Quantum numbers shown.",
         "detailsHidden": "Quantum numbers hidden.",
         "shellsShown": "Electrons by shell shown.",
-        "shellsHidden": "Electrons by shell hidden."
+        "shellsHidden": "Electrons by shell hidden.",
+        "diagramNoCount": "Diagram: {{configuration}}.",
+        "challengeLoaded": "{{prompt}} {{target}}. {{diagram}}"
       }
     },
     "fillOrbitals": {
       "screenSummary": {
         "playArea": "Orbital boxes show occupancy and spin projections. Configuration notation updates with the diagram.",
-        "controlArea": "Choose an element or ion, select orbital boxes, and use the named action buttons. Reset restores this screen.",
+        "controlArea": "Set the atomic number, edit the orbital boxes, and use the buttons to undo, clear, add the next electron, check, or show the ground-state filling. Reset restores this screen.",
         "interactionHint": "Click an orbital to cycle it: empty → ↑ → ↑↓ → empty. Drag ↑ or ↓ from the tray onto an orbital, drag an arrow to another orbital, or drag it off the diagram to remove it. Keyboard: Space cycles, U adds ↑, D adds ↓, Delete removes."
       }
     },
     "periodicPatterns": {
       "screenSummary": {
-        "playArea": "Orbital boxes show occupancy and spin projections. Configuration notation updates with the diagram.",
-        "controlArea": "Choose an element or ion, select orbital boxes, and use the named action buttons. Reset restores this screen.",
-        "interactionHint": "Select orbital boxes or use the action buttons to match the target configuration."
+        "playArea": "A read-only orbital diagram shows the current element's reference configuration. A periodic table colored by block compares the observed configuration with the filling rule.",
+        "controlArea": "Set the atomic number, choose an element in the periodic table, or step through the table automatically. Reset restores this screen.",
+        "interactionHint": "Choose an element to see its configuration. Select an orbital box to read its quantum numbers when they are shown."
       }
     },
     "ions": {
       "screenSummary": {
-        "playArea": "Orbital boxes show occupancy and spin projections. Configuration notation updates with the diagram.",
-        "controlArea": "Choose an element or ion, select orbital boxes, and use the named action buttons. Reset restores this screen.",
-        "interactionHint": "Select orbital boxes or use the action buttons to match the target configuration."
+        "playArea": "A read-only orbital diagram shows the current atom or ion. Proton and electron tallies and a neutral-atom diagram show what changed.",
+        "controlArea": "Choose an ion, then gain or lose one electron at a time. Reset restores this screen.",
+        "interactionHint": "Choose an ion, then gain or lose electrons until the current species matches the target ion."
       }
     },
     "configurationDetective": {
       "screenSummary": {
-        "playArea": "Orbital boxes show occupancy and spin projections. Configuration notation updates with the diagram.",
-        "controlArea": "Choose an element or ion, select orbital boxes, and use the named action buttons. Reset restores this screen.",
-        "interactionHint": "Select orbital boxes or use the action buttons to match the target configuration."
+        "playArea": "An orbital diagram accompanies each challenge. The prompt asks for a repair or an answer, and stars count the challenges solved.",
+        "controlArea": "Edit the orbital boxes and press Check, or choose an answer, depending on the challenge. Next challenge moves on. Reset restores this screen.",
+        "interactionHint": "Read the prompt. For a repair, edit the orbital boxes and press Check; otherwise choose an answer."
       }
     }
   },

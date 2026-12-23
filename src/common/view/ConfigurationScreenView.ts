@@ -28,11 +28,11 @@ import {
   FLAT_RESET_ALL_BUTTON_OPTIONS,
 } from "../ElectronConfigurationButtonOptions.js";
 import type { ConfigurationModel } from "../model/ConfigurationModel.js";
-import { configuration, electronCount, ORBITALS, SUBSHELLS, species, subshellCounts } from "../model/Configurations.js";
-import { TableExtent } from "../model/TableExtent.js";
+import { electronCount, ORBITALS, SUBSHELLS, species, subshellCounts } from "../model/Configurations.js";
 import { ConfigurationNode } from "./ConfigurationNode.js";
 import type { ConfigurationScreenHelpers, ConfigurationScreenParts } from "./ConfigurationScreenHelpers.js";
-import { ConfigurationSummary, type StatusKey, statusText } from "./ConfigurationSummary.js";
+import { ConfigurationSummary, diagramText, type StatusKey, statusText } from "./ConfigurationSummary.js";
+import { electronCountProperties, fillElectronCount } from "./electronCountText.js";
 import { OrbitalBoardNode } from "./OrbitalBoardNode.js";
 import { ResponsiveScreenView } from "./ResponsiveScreenView.js";
 import { ShellNode } from "./ShellNode.js";
@@ -55,6 +55,8 @@ const STATUS_ICON: Record<StatusKey, { glyph: string; color: TPaint }> = {
   again: { glyph: "✗", color: Colors.faultColorProperty },
   limit: { glyph: "!", color: Colors.noteColorProperty },
   anomaly: { glyph: "★", color: Colors.noteColorProperty },
+  full: { glyph: "i", color: Colors.noteColorProperty },
+  rebuilt: { glyph: "!", color: Colors.noteColorProperty },
   solution: { glyph: "i", color: Colors.accentColorProperty },
   ready: { glyph: "i", color: Colors.accentColorProperty },
   explore: { glyph: "i", color: Colors.accentColorProperty },
@@ -75,9 +77,10 @@ export class ConfigurationScreenView extends ResponsiveScreenView {
       value: string | TReadOnlyProperty<string>,
       width = TEXT_WIDTH,
       size: number = CONFIGURATION_SCREEN_VIEW_SETTINGS.DEFAULT_SIZE,
+      accessibleParagraph = value,
     ) =>
       new RichText(value, {
-        accessibleParagraph: value,
+        accessibleParagraph,
         font: new PhetFont(size),
         fill: Colors.textColorProperty,
         lineWrap: width,
@@ -131,6 +134,7 @@ export class ConfigurationScreenView extends ResponsiveScreenView {
       patterns: [
         s.rulesStringProperty,
         s.transitionStringProperty,
+        s.lanthanideRowStringProperty,
         s.exceptionStringProperty,
         s.schematicStringProperty,
       ],
@@ -186,9 +190,11 @@ export class ConfigurationScreenView extends ResponsiveScreenView {
         model.zProperty,
         model.chargeProperty,
         model.challengeIndexProperty,
-        model.kind === "ions" ? s.currentStringProperty : s.targetStringProperty,
+        // Only Fill and Detective have something to match; the other two show the element or ion on display.
+        model.kind === "ions" || model.kind === "patterns" ? s.currentStringProperty : s.targetStringProperty,
         s.unknownStringProperty,
         s.targetSpeciesStringProperty,
+        ...electronCountProperties(),
       ],
       (z, q, _c, p, unknown, speciesOnly) => {
         const kind = model.kind === "detective" ? model.challenge?.kind : undefined;
@@ -197,7 +203,7 @@ export class ConfigurationScreenView extends ResponsiveScreenView {
           ? unknown
           : StringUtils.fillIn(kind === "isoelectronic" ? speciesOnly : p, {
               species: species(z, q),
-              electrons: z - q,
+              electrons: fillElectronCount(z - q),
             });
       },
     );
@@ -216,17 +222,12 @@ export class ConfigurationScreenView extends ResponsiveScreenView {
       hidden ? null : z,
     );
     const boardSlot = new Node();
-    const buildBoard = (extent: TableExtent) => {
+    const buildBoard = () => {
       if (board) {
         this.boards.splice(this.boards.indexOf(board), 1);
         board.dispose(); // also disposes the shell view and surroundings it owns
       }
-      const levels =
-        model.kind === "detective"
-          ? TableExtent.KRYPTON.levels
-          : model.kind === "fill"
-            ? extent.levels
-            : extent.levels - 1;
+      const levels = model.drawnLevels;
       const shells = new ShellNode(
         model.diagramProperty,
         nucleusZProperty,
@@ -249,7 +250,7 @@ export class ConfigurationScreenView extends ResponsiveScreenView {
       this.boards.push(board);
     };
     if (model.kind === "detective") {
-      buildBoard(TableExtent.KRYPTON);
+      buildBoard();
     } else {
       model.tableExtentProperty.link(buildBoard);
     }
@@ -274,26 +275,27 @@ export class ConfigurationScreenView extends ResponsiveScreenView {
     const status = statusText(model);
     const diagramUtterance = new Utterance();
     model.diagramProperty.lazyLink((diagram) => {
-      const count = electronCount(diagram);
       diagramUtterance.alert =
-        count === 0
-          ? a11y.responses.diagramClearedStringProperty.value
-          : StringUtils.fillIn(a11y.responses.diagramUpdatedStringProperty.value, {
-              count,
-              configuration: configuration(subshellCounts(diagram)),
-            });
+        electronCount(diagram) === 0 ? a11y.responses.diagramClearedStringProperty.value : diagramText(model, diagram);
       this.addAccessibleContextResponse(diagramUtterance);
     });
+    // A new challenge: say what is asked before describing its diagram.
+    const prompts = StringManager.getInstance().getPromptStrings();
+    if (model.kind === "detective") {
+      model.challengeIndexProperty.lazyLink(() => {
+        diagramUtterance.alert = StringUtils.fillIn(a11y.responses.challengeLoadedStringProperty.value, {
+          prompt: prompts[`${model.challenge?.kind ?? "repair"}StringProperty`].value,
+          target: targetProperty.value,
+          diagram: diagramText(model, model.diagramProperty.value),
+        });
+        this.addAccessibleContextResponse(diagramUtterance);
+      });
+    }
     const feedbackUtterance = new Utterance();
-    const announceFeedback = () => {
-      feedbackUtterance.alert = status.property.value;
-      this.addAccessibleContextResponse(feedbackUtterance);
-    };
-    model.pauliEmitter.addListener(announceFeedback);
-    model.messageProperty.lazyLink((message) => {
-      if (message !== "ready") {
-        announceFeedback();
-      }
+    model.feedbackEmitter.addListener(() => {
+      feedbackUtterance.alert = status.accessibleProperty.value;
+      // Queued after the diagram description when the same action also changed the diagram.
+      this.addAccessibleContextResponse(feedbackUtterance, "queue");
     });
 
     // ── Edit actions ────────────────────────────────────────────────────────
@@ -301,14 +303,7 @@ export class ConfigurationScreenView extends ResponsiveScreenView {
       button(s.undoStringProperty, () => model.undo()),
       button(s.clearStringProperty, () => model.clear()),
       ...(model.kind === "fill" ? [button(s.nextElectronStringProperty, () => model.nextElectron())] : []),
-      button(
-        s.checkStringProperty,
-        () => {
-          model.check();
-          announceFeedback();
-        },
-        Colors.noteColorProperty,
-      ),
+      button(s.checkStringProperty, () => model.check(), Colors.noteColorProperty),
       button(s.groundStringProperty, () => model.showGround()),
     ];
     const actions = new VBox({
@@ -367,6 +362,7 @@ export class ConfigurationScreenView extends ResponsiveScreenView {
           status.property,
           CONFIGURATION_SCREEN_VIEW_SETTINGS.PROPERTY_TEXT_WIDTH,
           CONFIGURATION_SCREEN_VIEW_SETTINGS.PROPERTY_TEXT_SIZE,
+          status.accessibleProperty,
         ),
       ],
     });
@@ -375,6 +371,7 @@ export class ConfigurationScreenView extends ResponsiveScreenView {
     const shortNode = new ConfigurationNode(countsProperty, true, s.shortStringProperty);
     const checkboxOptions = {
       checkboxColor: Colors.textColorProperty,
+      checkboxColorBackground: Colors.backgroundColorProperty,
       boxWidth: CONFIGURATION_SCREEN_VIEW_SETTINGS.CHECKBOX_OPTIONS_BOX_WIDTH,
     };
     const detailsControl = new Checkbox(

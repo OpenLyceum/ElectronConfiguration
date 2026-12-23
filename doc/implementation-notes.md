@@ -38,8 +38,8 @@ the initial element on Fill the Orbitals and Patterns in the Table.
   configuration immediately.
 - **Extent clamping across `reset()`.** Narrowing `tableExtentProperty` clamps `Z` and the ion
   index via `setValueAndRange`, rebuilds and disposes the orbital board, neutral-comparison inset
-  and periodic table, and clears Fill the Orbitals diagrams that used subshells outside the smaller
-  extent (Detective always keeps the `H–Kr` diagram). Because `NumberProperty.reset()` restores
+  and periodic table, and clears Fill the Orbitals diagrams (and drops undo entries) that used subshells
+  outside the smaller extent (Detective always keeps the `H–Kr` diagram). Because `NumberProperty.reset()` restores
   initial construction ranges, `reset()` re-applies the current `TableExtent` afterward.
 - **Fixed-bounds `OrbitalBoardNode` and leaf-only PDOM paragraphs.** `OrbitalBoardNode` freezes its
   layout bounds so Pauli-shake, arrow pop-in and flying-electron ion animations never shift sibling
@@ -55,6 +55,9 @@ the initial element on Fill the Orbitals and Patterns in the Table.
 - Non-interactive reference diagrams (the neutral comparison on Make an Ion) expose a single
   summary paragraph rather than duplicate focusable boxes; Detective masks element identity in
   `ConfigurationSummary` until solved.
+- `ConfigurationModel.feedbackEmitter` fires for every feedback message, including repeats, and drives the
+  live-region feedback; `diagramText` and `ConfigurationSummary` leave out the electron count on identify
+  and isoelectronic challenges, where it is the answer.
 - `ResponsiveScreenView` provides a scrollable portrait column with `focusin` auto-scrolling and a
   keyboard-operable `VSlider` scrollbar.
 

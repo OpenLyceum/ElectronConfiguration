@@ -18,9 +18,9 @@
     "details": "Mostrar números cuánticos",
     "full": "Configuración completa",
     "short": "Notación de gas noble",
-    "target": "Objetivo: {{species}} · {{electrons}} electrones",
+    "target": "Objetivo: {{species}} · {{electrons}}",
     "schematic": "Las filas siguen una guía de llenado, sin separaciones de energía medidas. Las flechas indican proyecciones de espín.",
-    "capacity": "s: 1 orbital / 2 electrones · p: 3 / 6 · d: 5 / 10",
+    "capacity": "s: 1 orbital / 2 electrones · p: 3 / 6 · d: 5 / 10 · f: 7 / 14",
     "rules": "Pauli: como máximo dos flechas opuestas por orbital. Hund: ocupar por separado los orbitales de igual energía con flechas paralelas antes de emparejar. Aufbau es una guía con excepciones observadas.",
     "core": "Electrones de capas internas: {{core}} · capa más externa: {{outer}}",
     "transition": "En la química del bloque d, los electrones d también pueden participar en enlaces.",
@@ -29,7 +29,7 @@
     "addElectron": "Ganar un electrón",
     "loseElectron": "Perder un electrón",
     "neutral": "Átomo neutro",
-    "ionRule": "El núcleo permanece fijo. Los cationes pierden electrones; los aniones los ganan. Para estos cationes metálicos, quitar ns antes de (n−1)d.",
+    "ionRule": "El núcleo permanece fijo. Los cationes pierden electrones; los aniones los ganan. Los cationes pierden primero los electrones de mayor n, y np antes de ns: Sn pierde 5p antes de 5s, y los metales de transición pierden ns antes de (n−1)d.",
     "ionScope": "Modelo de configuraciones de iones comunes; no predice la estabilidad de un ion aislado.",
     "nextChallenge": "Siguiente reto",
     "groundChoice": "Llenado fundamental",
@@ -41,7 +41,7 @@
       "help": "Use la barra, la rueda o deslice fuera de los controles. El foco del teclado muestra los controles.",
       "screen": "Pantalla"
     },
-    "current": "Actual: {{species}} · {{electrons}} electrones",
+    "current": "Actual: {{species}} · {{electrons}}",
     "targetSpecies": "Objetivo: {{species}}",
     "sBlock": "bloque s",
     "pBlock": "bloque p",
@@ -60,12 +60,18 @@
     "progress": "Resueltos {{solved}} de {{total}}",
     "observed": "Observado:",
     "predicted": "Regla de llenado:",
-    "fBlock": "bloque f"
+    "fBlock": "bloque f",
+    "lanthanideRow": "La–Lu se dibujan juntos en una fila del bloque f. Esa fila tiene 15 elementos, pero una subcapa f solo admite 14 electrones, así que uno de ellos (La o Lu, según la tabla) suele colocarse en el bloque d.",
+    "electronCount": {
+      "zero": "0 electrones",
+      "one": "1 electrón",
+      "other": "{{count}} electrones"
+    }
   },
   "messages": {
     "ready": "Explore el diagrama o compruebe su predicción.",
     "pauli": "Pauli: esa proyección de espín ya ocupa este orbital. El espín opuesto puede compartirlo.",
-    "count": "El objetivo requiere {{target}} electrones; el diagrama tiene {{count}}.",
+    "count": "El objetivo requiere {{target}}; el diagrama tiene {{count}}.",
     "higher": "El número es correcto. Esta ocupación permitida no coincide con la referencia fundamental. Revise las subcapas ocupadas.",
     "hund": "Las subcapas tienen las cantidades correctas. Para el llenado fundamental, distribuya flechas paralelas en orbitales de igual energía antes de emparejar.",
     "ground": "Coincide con el llenado fundamental. Se aceptan orbitales equivalentes y flechas de espín invertidas.",
@@ -76,7 +82,9 @@
     "ionReady": "Gane o pierda electrones de uno en uno hasta que el diagrama muestre el ion objetivo.",
     "choose": "Elija una respuesta.",
     "limit": "Ese paso iría más allá del ion objetivo o del átomo neutro. Pruebe el otro botón.",
-    "anomaly": "Último electrón colocado. El estado fundamental observado reorganiza los electrones respecto a la regla de llenado simple."
+    "anomaly": "Último electrón colocado. El estado fundamental observado reorganiza los electrones respecto a la regla de llenado simple.",
+    "full": "El diagrama ya tiene la cantidad que requiere el objetivo: {{target}}. Use Comprobar o quite antes un electrón.",
+    "rebuilt": "El diagrama se reconstruyó según la guía de llenado, con un electrón más."
   },
   "lessons": {
     "fill": "Construir un diagrama orbital",
@@ -102,47 +110,54 @@
     "cycle": "Alternar vacío, ↑, ↑↓",
     "up": "Añadir un electrón de espín arriba",
     "down": "Añadir un electrón de espín abajo",
-    "remove": "Quitar un electrón"
+    "remove": "Quitar un electrón",
+    "select": "Seleccionar un orbital"
   },
   "a11y": {
     "common": {
-      "currentDetails": "Objetivo {{species}}, Z={{z}}, carga={{charge}}. Diagrama: {{count}} electrones. Configuración {{configuration}}. {{status}}",
+      "currentDetails": "Objetivo {{species}}, Z={{z}}, carga={{charge}}. Diagrama: {{electrons}}. Configuración {{configuration}}. {{status}}",
+      "currentElementDetails": "Elemento actual {{species}}, Z={{z}}. Diagrama: {{electrons}}. Configuración {{configuration}}. {{status}}",
+      "currentIonDetails": "Especie actual {{species}}, Z={{z}}, carga={{charge}}. Ion objetivo {{target}}. Diagrama: {{electrons}}. Configuración {{configuration}}. {{status}}",
+      "currentDetailsNoCount": "Objetivo {{species}}, Z={{z}}, carga={{charge}}. Configuración {{configuration}}. {{status}}",
+      "faultySubshells": "Subcapas que corregir: {{subshells}}.",
       "elementButton": "{{z}} {{symbol}}",
       "responses": {
-        "diagramUpdated": "{{count}} electrones en el diagrama: {{configuration}}.",
+        "diagramUpdated": "{{electrons}} en el diagrama: {{configuration}}.",
         "diagramCleared": "Diagrama vaciado.",
         "detailsShown": "Números cuánticos mostrados.",
         "detailsHidden": "Números cuánticos ocultos.",
         "shellsShown": "Electrones por capa mostrados.",
-        "shellsHidden": "Electrones por capa ocultos."
+        "shellsHidden": "Electrones por capa ocultos.",
+        "diagramNoCount": "Diagrama: {{configuration}}.",
+        "challengeLoaded": "{{prompt}} {{target}}. {{diagram}}"
       }
     },
     "fillOrbitals": {
       "screenSummary": {
         "playArea": "Las casillas muestran ocupación y proyecciones de espín. La notación sigue al diagrama.",
-        "controlArea": "Elija un elemento o ion, seleccione casillas y use los botones con nombre. Reiniciar restaura esta pantalla.",
+        "controlArea": "Ajuste el número atómico, edite las casillas orbitales y use los botones para deshacer, vaciar, añadir el siguiente electrón, comprobar o mostrar el llenado fundamental. Reiniciar restaura esta pantalla.",
         "interactionHint": "Haga clic en un orbital para alternarlo: vacío → ↑ → ↑↓ → vacío. Arrastre ↑ o ↓ desde la bandeja a un orbital, arrastre una flecha a otro orbital, o fuera del diagrama para quitarla. Teclado: Espacio alterna, U añade ↑, D añade ↓, Supr quita."
       }
     },
     "periodicPatterns": {
       "screenSummary": {
-        "playArea": "Las casillas muestran ocupación y proyecciones de espín. La notación sigue al diagrama.",
-        "controlArea": "Elija un elemento o ion, seleccione casillas y use los botones con nombre. Reiniciar restaura esta pantalla.",
-        "interactionHint": "Seleccione casillas orbitales o use los botones de acción para igualar la configuración objetivo."
+        "playArea": "Un diagrama orbital de solo lectura muestra la configuración de referencia del elemento actual. Una tabla periódica coloreada por bloques compara la configuración observada con la regla de llenado.",
+        "controlArea": "Ajuste el número atómico, elija un elemento en la tabla periódica o recorra la tabla automáticamente. Reiniciar restaura esta pantalla.",
+        "interactionHint": "Elija un elemento para ver su configuración. Seleccione una casilla orbital para leer sus números cuánticos cuando se muestren."
       }
     },
     "ions": {
       "screenSummary": {
-        "playArea": "Las casillas muestran ocupación y proyecciones de espín. La notación sigue al diagrama.",
-        "controlArea": "Elija un elemento o ion, seleccione casillas y use los botones con nombre. Reiniciar restaura esta pantalla.",
-        "interactionHint": "Seleccione casillas orbitales o use los botones de acción para igualar la configuración objetivo."
+        "playArea": "Un diagrama orbital de solo lectura muestra el átomo o ion actual. Los recuentos de protones y electrones y el diagrama del átomo neutro muestran lo que cambió.",
+        "controlArea": "Elija un ion y luego gane o pierda un electrón cada vez. Reiniciar restaura esta pantalla.",
+        "interactionHint": "Elija un ion y luego gane o pierda electrones hasta que la especie actual coincida con el ion objetivo."
       }
     },
     "configurationDetective": {
       "screenSummary": {
-        "playArea": "Las casillas muestran ocupación y proyecciones de espín. La notación sigue al diagrama.",
-        "controlArea": "Elija un elemento o ion, seleccione casillas y use los botones con nombre. Reiniciar restaura esta pantalla.",
-        "interactionHint": "Seleccione casillas orbitales o use los botones de acción para igualar la configuración objetivo."
+        "playArea": "Un diagrama orbital acompaña cada reto. La consigna pide una reparación o una respuesta, y las estrellas cuentan los retos resueltos.",
+        "controlArea": "Edite las casillas orbitales y pulse Comprobar, o elija una respuesta, según el reto. Siguiente reto avanza. Reiniciar restaura esta pantalla.",
+        "interactionHint": "Lea la consigna. Para una reparación, edite las casillas orbitales y pulse Comprobar; si no, elija una respuesta."
       }
     }
   },
